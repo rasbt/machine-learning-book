@@ -54,7 +54,8 @@ d = {
     'scipy': '1.7.0',
     'matplotlib': '3.4.3',
     'sklearn': '1.0',
-    'pandas': '1.3.2'
+    'pandas': '1.3.2',
+    'xgboost': '1.5.0',
 }
 check_packages(d)
 
@@ -296,7 +297,7 @@ class MajorityVoteClassifier(BaseEstimator,
     def get_params(self, deep=True):
         """ Get classifier parameter names for GridSearch"""
         if not deep:
-            return super(MajorityVoteClassifier, self).get_params(deep=False)
+            return super().get_params(deep=False)
         else:
             out = self.named_classifiers.copy()
             for name, step in self.named_classifiers.items():

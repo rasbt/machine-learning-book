@@ -89,7 +89,7 @@ check_packages(d)
 
 
 
-class Perceptron():
+class Perceptron:
     """Perceptron classifier.
 
     Parameters
@@ -301,7 +301,7 @@ plt.show()
 
 
 
-class AdalineGD():
+class AdalineGD:
     """ADAptive LInear NEuron classifier.
 
     Parameters
@@ -317,6 +317,8 @@ class AdalineGD():
 
     Attributes
     -----------
+    w_ : 1d-array
+      Weights after fitting.
     b_ : Scalar
       Bias unit after fitting.
     losses_ : list
@@ -448,7 +450,7 @@ plt.show()
 
 
 
-class AdalineSGD():
+class AdalineSGD:
     """ADAptive LInear NEuron classifier.
 
     Parameters
