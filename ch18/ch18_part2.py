@@ -229,8 +229,3 @@ plt.xlabel('Isotropic polarizability')
 
 
 
-
-
-
-
-
