@@ -1,6 +1,10 @@
 ch08/aclImdb/
 ch08/movie_data.csv
 
+# Generated Chapter 12 checkpoints
+/ch12/iris_classifier.pt
+/ch12/iris_classifier_state.pt
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -81,6 +85,7 @@ target/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+*-Copy[0-9]*.ipynb
 
 # IPython
 profile_default/
