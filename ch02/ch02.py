@@ -4,89 +4,31 @@
 import sys
 from python_environment_check import check_packages
 import numpy as np
-import os
 import pandas as pd
+from urllib.error import HTTPError
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 
-# # Machine Learning with PyTorch and Scikit-Learn  
-# # -- Code Examples
 
-# ## Package version checks
-
-# Add folder to path in order to load from the check_packages.py script:
-
+# ============================================================
+# Package version checks
+# ============================================================
 
 
 sys.path.insert(0, '..')
 
 
-# Check recommended package versions:
-
-
-
-
-
 d = {
-    'numpy': '1.21.2',
-    'matplotlib': '3.4.3',
-    'pandas': '1.3.2'
+    'numpy': '2.4.6',
+    'matplotlib': '3.10.8',
+    'pandas': '2.2.3'
 }
 check_packages(d)
 
 
-# # Chapter 2 - Training Machine Learning Algorithms for Classification
-
-# ### Overview
-# 
-
-# - [Artificial neurons – a brief glimpse into the early history of machine learning](#Artificial-neurons-a-brief-glimpse-into-the-early-history-of-machine-learning)
-#     - [The formal definition of an artificial neuron](#The-formal-definition-of-an-artificial-neuron)
-#     - [The perceptron learning rule](#The-perceptron-learning-rule)
-# - [Implementing a perceptron learning algorithm in Python](#Implementing-a-perceptron-learning-algorithm-in-Python)
-#     - [An object-oriented perceptron API](#An-object-oriented-perceptron-API)
-#     - [Training a perceptron model on the Iris dataset](#Training-a-perceptron-model-on-the-Iris-dataset)
-# - [Adaptive linear neurons and the convergence of learning](#Adaptive-linear-neurons-and-the-convergence-of-learning)
-#     - [Minimizing cost functions with gradient descent](#Minimizing-cost-functions-with-gradient-descent)
-#     - [Implementing an Adaptive Linear Neuron in Python](#Implementing-an-Adaptive-Linear-Neuron-in-Python)
-#     - [Improving gradient descent through feature scaling](#Improving-gradient-descent-through-feature-scaling)
-#     - [Large scale machine learning and stochastic gradient descent](#Large-scale-machine-learning-and-stochastic-gradient-descent)
-# - [Summary](#Summary)
-
-
-
-
-
-
-# # Artificial neurons - a brief glimpse into the early history of machine learning
-
-
-
-
-
-# ## The formal definition of an artificial neuron
-
-
-
-
-
-# ## The perceptron learning rule
-
-
-
-
-
-
-
-
-
-
-# # Implementing a perceptron learning algorithm in Python
-
-# ## An object-oriented perceptron API
-
-
-
+# ============================================================
+# An object-oriented perceptron API
+# ============================================================
 
 
 class Perceptron:
@@ -133,9 +75,9 @@ class Perceptron:
         self : object
 
         """
-        rgen = np.random.RandomState(self.random_state)
-        self.w_ = rgen.normal(loc=0.0, scale=0.01, size=X.shape[1])
-        self.b_ = np.float_(0.)
+        rng = np.random.default_rng(self.random_state)
+        self.w_ = rng.normal(loc=0.0, scale=0.01, size=X.shape[1])
+        self.b_ = np.float64(0.)
         
         self.errors_ = []
 
@@ -158,25 +100,19 @@ class Perceptron:
         return np.where(self.net_input(X) >= 0.0, 1, 0)
 
 
-
-
 v1 = np.array([1, 2, 3])
 v2 = 0.5 * v1
 np.arccos(v1.dot(v2) / (np.linalg.norm(v1) * np.linalg.norm(v2)))
 
 
-
-# ## Training a perceptron model on the Iris dataset
-
-# ...
-
-# ### Reading-in the Iris data
-
-
+# ============================================================
+# Reading-in the Iris data
+# ============================================================
 
 
 try:
-    s = 'https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data'
+    s = 'https://archive.ics.uci.edu/ml/machine-learning-databases/'
+    s += 'iris/iris.data'
     print('From URL:', s)
     df = pd.read_csv(s,
                      header=None,
@@ -192,10 +128,9 @@ except HTTPError:
 df.tail()
 
 
-
-# ### Plotting the Iris data
-
-
+# ============================================================
+# Plotting the Iris data
+# ============================================================
 
 
 # select setosa and versicolor
@@ -208,6 +143,8 @@ X = df.iloc[0:100, [0, 2]].values
 # plot data
 plt.scatter(X[:50, 0], X[:50, 1],
             color='red', marker='o', label='Setosa')
+
+
 plt.scatter(X[50:100, 0], X[50:100, 1],
             color='blue', marker='s', label='Versicolor')
 
@@ -219,9 +156,9 @@ plt.legend(loc='upper left')
 plt.show()
 
 
-
-# ### Training the perceptron model
-
+# ============================================================
+# Training the perceptron model
+# ============================================================
 
 
 ppn = Perceptron(eta=0.1, n_iter=10)
@@ -236,11 +173,9 @@ plt.ylabel('Number of updates')
 plt.show()
 
 
-
-# ### A function for plotting decision regions
-
-
-
+# ============================================================
+# A function for plotting decision regions
+# ============================================================
 
 
 def plot_decision_regions(X, y, classifier, resolution=0.02):
@@ -272,36 +207,19 @@ def plot_decision_regions(X, y, classifier, resolution=0.02):
                     edgecolor='black')
 
 
-
-
 plot_decision_regions(X, y, classifier=ppn)
 plt.xlabel('Sepal length [cm]')
 plt.ylabel('Petal length [cm]')
 plt.legend(loc='upper left')
 
 
-#plt.savefig('images/02_08.png', dpi=300)
+# plt.savefig('images/02_08.png', dpi=300)
 plt.show()
 
 
-
-# # Adaptive linear neurons and the convergence of learning
-
-# ...
-
-# ## Minimizing cost functions with gradient descent
-
-
-
-
-
-
-
-
-
-
-# ## Implementing an adaptive linear neuron in Python
-
+# ============================================================
+# Implementing an adaptive linear neuron in Python
+# ============================================================
 
 
 class AdalineGD:
@@ -325,7 +243,7 @@ class AdalineGD:
     b_ : Scalar
       Bias unit after fitting.
     losses_ : list
-      Mean squared eror loss function values in each epoch.
+      Mean squared error loss function values in each epoch.
 
     """
     def __init__(self, eta=0.01, n_iter=50, random_state=1):
@@ -349,9 +267,9 @@ class AdalineGD:
         self : object
 
         """
-        rgen = np.random.RandomState(self.random_state)
-        self.w_ = rgen.normal(loc=0.0, scale=0.01, size=X.shape[1])
-        self.b_ = np.float_(0.)
+        rng = np.random.default_rng(self.random_state)
+        self.w_ = rng.normal(loc=0.0, scale=0.01, size=X.shape[1])
+        self.b_ = np.float64(0.)
         self.losses_ = []
 
         for i in range(self.n_iter):
@@ -362,12 +280,15 @@ class AdalineGD:
             # The purpose of the activation is more conceptual, i.e.,  
             # in the case of logistic regression (as we will see later), 
             # we could change it to
-            # a sigmoid function to implement a logistic regression classifier.
+            # a sigmoid function to implement a logistic regression
+            # classifier.
             output = self.activation(net_input)
             errors = (y - output)
             
             #for w_j in range(self.w_.shape[0]):
-            #    self.w_[w_j] += self.eta * (2.0 * (X[:, w_j]*errors)).mean()
+            #    self.w_[w_j] += self.eta * (
+            #        2.0 * (X[:, w_j] * errors)
+            #    ).mean()
             
             self.w_ += self.eta * 2.0 * X.T.dot(errors) / X.shape[0]
             self.b_ += self.eta * 2.0 * errors.mean()
@@ -388,12 +309,14 @@ class AdalineGD:
         return np.where(self.activation(self.net_input(X)) >= 0.5, 1, 0)
 
 
-
-
 fig, ax = plt.subplots(nrows=1, ncols=2, figsize=(10, 4))
 
 ada1 = AdalineGD(n_iter=15, eta=0.1).fit(X, y)
-ax[0].plot(range(1, len(ada1.losses_) + 1), np.log10(ada1.losses_), marker='o')
+ax[0].plot(
+    range(1, len(ada1.losses_) + 1),
+    np.log10(ada1.losses_),
+    marker='o',
+)
 ax[0].set_xlabel('Epochs')
 ax[0].set_ylabel('log(Mean squared error)')
 ax[0].set_title('Adaline - Learning rate 0.1')
@@ -408,28 +331,15 @@ ax[1].set_title('Adaline - Learning rate 0.0001')
 plt.show()
 
 
-
-
-
-
-
-
-# ## Improving gradient descent through feature scaling
-
-
-
-
-
+# ============================================================
+# Improving gradient descent through feature scaling
+# ============================================================
 
 
 # standardize features
 X_std = np.copy(X)
 X_std[:, 0] = (X[:, 0] - X[:, 0].mean()) / X[:, 0].std()
 X_std[:, 1] = (X[:, 1] - X[:, 1].mean()) / X[:, 1].std()
-
-
-
-
 ada_gd = AdalineGD(n_iter=20, eta=0.5)
 ada_gd.fit(X_std, y)
 
@@ -451,9 +361,9 @@ plt.tight_layout()
 plt.show()
 
 
-
-# ## Large scale machine learning and stochastic gradient descent
-
+# ============================================================
+# Large scale machine learning and stochastic gradient descent
+# ============================================================
 
 
 class AdalineSGD:
@@ -484,7 +394,9 @@ class AdalineSGD:
 
         
     """
-    def __init__(self, eta=0.01, n_iter=10, shuffle=True, random_state=None):
+    def __init__(
+        self, eta=0.01, n_iter=10, shuffle=True, random_state=None
+    ):
         self.eta = eta
         self.n_iter = n_iter
         self.w_initialized = False
@@ -532,14 +444,14 @@ class AdalineSGD:
 
     def _shuffle(self, X, y):
         """Shuffle training data"""
-        r = self.rgen.permutation(len(y))
+        r = self.rng.permutation(len(y))
         return X[r], y[r]
     
     def _initialize_weights(self, m):
         """Initialize weights to small random numbers"""
-        self.rgen = np.random.RandomState(self.random_state)
-        self.w_ = self.rgen.normal(loc=0.0, scale=0.01, size=m)
-        self.b_ = np.float_(0.)
+        self.rng = np.random.default_rng(self.random_state)
+        self.w_ = self.rng.normal(loc=0.0, scale=0.01, size=m)
+        self.b_ = np.float64(0.)
         self.w_initialized = True
         
     def _update_weights(self, xi, target):
@@ -564,8 +476,6 @@ class AdalineSGD:
         return np.where(self.activation(self.net_input(X)) >= 0.5, 1, 0)
 
 
-
-
 ada_sgd = AdalineSGD(n_iter=15, eta=0.01, random_state=1)
 ada_sgd.fit(X_std, y)
 
@@ -576,36 +486,13 @@ plt.ylabel('Petal length [standardized]')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-plt.savefig('figures/02_15_1.png', dpi=300)
+# plt.savefig('figures/02_15_1.png', dpi=300)
 plt.show()
 
 plt.plot(range(1, len(ada_sgd.losses_) + 1), ada_sgd.losses_, marker='o')
 plt.xlabel('Epochs')
 plt.ylabel('Average loss')
 
-plt.savefig('figures/02_15_2.png', dpi=300)
+# plt.savefig('figures/02_15_2.png', dpi=300)
 plt.show()
-
-
-
-
 ada_sgd.partial_fit(X_std[0, :], y[0])
-
-
-
-# # Summary
-
-# ...
-
-# --- 
-# 
-# Readers may ignore the following cell
-
-
-
-
-
-
-
-
-

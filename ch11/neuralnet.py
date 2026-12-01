@@ -51,56 +51,56 @@ class NeuralNetMLP:
         a_out = sigmoid(z_out)
         return a_h, a_out
 
-    def backward(self, x, a_h, a_out, y):  
-    
+    def backward(self, x, a_h, a_out, y):
+
         #########################
         ### Output layer weights
         #########################
-        
+
         # onehot encoding
         y_onehot = int_to_onehot(y, self.num_classes)
 
         # Part 1: dLoss/dOutWeights
         ## = dLoss/dOutAct * dOutAct/dOutNet * dOutNet/dOutWeight
         ## where DeltaOut = dLoss/dOutAct * dOutAct/dOutNet
-        ## for convenient re-use
-        
+        ## for convenient reuse
+
         # input/output dim: [n_examples, n_classes]
         d_loss__d_a_out = 2.*(a_out - y_onehot) / y.shape[0]
 
         # input/output dim: [n_examples, n_classes]
-        d_a_out__d_z_out = a_out * (1. - a_out) # sigmoid derivative
+        d_a_out__d_z_out = a_out * (1. - a_out)  # sigmoid derivative
 
         # output dim: [n_examples, n_classes]
         delta_out = d_loss__d_a_out * d_a_out__d_z_out # "delta (rule) placeholder"
 
         # gradient for output weights
-        
+
         # [n_examples, n_hidden]
         d_z_out__dw_out = a_h
-        
+
         # input dim: [n_classes, n_examples] dot [n_examples, n_hidden]
         # output dim: [n_classes, n_hidden]
         d_loss__dw_out = np.dot(delta_out.T, d_z_out__dw_out)
         d_loss__db_out = np.sum(delta_out, axis=0)
-        
 
-        #################################        
+
+        #################################
         # Part 2: dLoss/dHiddenWeights
         ## = DeltaOut * dOutNet/dHiddenAct * dHiddenAct/dHiddenNet * dHiddenNet/dWeight
-        
+
         # [n_classes, n_hidden]
         d_z_out__a_h = self.weight_out
-        
+
         # output dim: [n_examples, n_hidden]
         d_loss__a_h = np.dot(delta_out, d_z_out__a_h)
-        
+
         # [n_examples, n_hidden]
         d_a_h__d_z_h = a_h * (1. - a_h) # sigmoid derivative
-        
+
         # [n_examples, n_features]
         d_z_h__d_w_h = x
-        
+
         # output dim: [n_hidden, n_features]
         d_loss__d_w_h = np.dot((d_loss__a_h * d_a_h__d_z_h).T, d_z_h__d_w_h)
         d_loss__d_b_h = np.sum((d_loss__a_h * d_a_h__d_z_h), axis=0)

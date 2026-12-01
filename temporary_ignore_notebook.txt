@@ -1,0 +1,9 @@
+# Notebook paths to skip in GitHub notebook checks.
+# Add one glob or path per line, relative to the repository root.
+# Blank lines and lines starting with # are ignored.
+ch13_part1.ipynb
+ch13_part1.py
+ch13_part2.ipynb
+ch13_part2.py
+ch13_part3_ignite.ipynb
+ch13_part3_ignite.py

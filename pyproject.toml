@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "machine-learning-book"
+
+version = "0.0.1"
+description = "Machine Learning with PyTorch and Scikit-Learn"
+readme = "README.md"
+
+authors = [
+  { name = "Sebastian Raschka" },
+  { name = "Vahid Mirjalili" }
+]
+
+license = { file = "LICENSE" }
+requires-python = ">=3.11,<3.15"
+
+dependencies = [
+    "jupyterlab>=4.4.7",
+    "matplotlib==3.10.8",
+    "mlxtend>=0.23.4",
+    "nbformat>=5.10.4",
+    "nltk>=3.9.4",
+    "numpy==2.4.6",
+    "pandas==2.2.3",
+    "scikit-learn==1.8.0",
+    "scipy>=1.7.0",
+    "torch>=2.7.1",
+    "xgboost>=3.2.0",
+]
+
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent"
+]
+
+[dependency-groups]
+dev = [
+    "build>=1.2.2.post1",
+    "pytest>=8.3.5",
+    "ruff>=0.4.4",
+    "pytest-ruff>=0.5",
+    "twine>=6.1.0",
+]
+
+[tool.setuptools]
+packages = []
+
+[tool.uv.workspace]
+members = [
+    ".",
+]

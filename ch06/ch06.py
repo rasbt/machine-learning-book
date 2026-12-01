@@ -4,13 +4,14 @@
 import sys
 from python_environment_check import check_packages
 import pandas as pd
+from urllib.error import URLError
 from sklearn.preprocessing import LabelEncoder
+import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
-import numpy as np
 from sklearn.model_selection import StratifiedKFold
 from sklearn.model_selection import cross_val_score
 import matplotlib.pyplot as plt
@@ -18,134 +19,83 @@ from sklearn.model_selection import learning_curve
 from sklearn.model_selection import validation_curve
 from sklearn.model_selection import GridSearchCV
 from sklearn.svm import SVC
+import scipy.stats
 from sklearn.model_selection import RandomizedSearchCV
-from sklearn.experimental import enable_halving_search_cv
+from sklearn.experimental import enable_halving_search_cv  # noqa: F401
 from sklearn.model_selection import HalvingRandomSearchCV
+from pprint import pprint
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import confusion_matrix
 from sklearn.metrics import precision_score, recall_score, f1_score
 from sklearn.metrics import matthews_corrcoef
 from sklearn.metrics import make_scorer
+from sklearn.model_selection import TunedThresholdClassifierCV
 from sklearn.metrics import roc_curve, auc
 from numpy import interp
 from sklearn.utils import resample
+from sklearn.metrics import balanced_accuracy_score
 
-# # Machine Learning with PyTorch and Scikit-Learn  
-# # -- Code Examples
 
-# ## Package version checks
-
-# Add folder to path in order to load from the check_packages.py script:
-
+# ============================================================
+# Package version checks
+# ============================================================
 
 
 sys.path.insert(0, '..')
 
 
-# Check recommended package versions:
-
-
-
-
-
 d = {
-    'numpy': '1.21.2',
-    'matplotlib': '3.4.3',
-    'sklearn': '1.0',
-    'pandas': '1.3.2'
+    'numpy': '2.4.6',
+    'matplotlib': '3.10.8',
+    'sklearn': '1.8.0',
+    'pandas': '2.2.3'
 }
 check_packages(d)
 
 
-# # Chapter 6 - Learning Best Practices for Model Evaluation and Hyperparameter Tuning
+# ============================================================
+# Loading the Breast Cancer Wisconsin dataset
+# ============================================================
 
 
-# ### Overview
+backup_url = ('https://raw.githubusercontent.com/rasbt/'
+              'machine-learning-book/refs/heads/main/ch06/wdbc.data')
 
-# - [Streamlining workflows with pipelines](#Streamlining-workflows-with-pipelines)
-#   - [Loading the Breast Cancer Wisconsin dataset](#Loading-the-Breast-Cancer-Wisconsin-dataset)
-#   - [Combining transformers and estimators in a pipeline](#Combining-transformers-and-estimators-in-a-pipeline)
-# - [Using k-fold cross-validation to assess model performance](#Using-k-fold-cross-validation-to-assess-model-performance)
-#   - [The holdout method](#The-holdout-method)
-#   - [K-fold cross-validation](#K-fold-cross-validation)
-# - [Debugging algorithms with learning and validation curves](#Debugging-algorithms-with-learning-and-validation-curves)
-#   - [Diagnosing bias and variance problems with learning curves](#Diagnosing-bias-and-variance-problems-with-learning-curves)
-#   - [Addressing overfitting and underfitting with validation curves](#Addressing-overfitting-and-underfitting-with-validation-curves)
-# - [Fine-tuning machine learning models via grid search](#Fine-tuning-machine-learning-models-via-grid-search)
-#   - [Tuning hyperparameters via grid search](#Tuning-hyperparameters-via-grid-search)
-#   - [Exploring hyperparameter configurations more widely with randomized search](#Exploring-hyperparameter-configurations-more-widely-with-randomized-search)
-#   - [More resource-efficient hyperparameter search with successive
-# halving](#More-resource-efficient-hyperparameter-search-with-successive-halving)
-#   - [Algorithm selection with nested cross-validation](#Algorithm-selection-with-nested-cross-validation)
-# - [Looking at different performance evaluation metrics](#Looking-at-different-performance-evaluation-metrics)
-#   - [Reading a confusion matrix](#Reading-a-confusion-matrix)
-#   - [Optimizing the precision and recall of a classification model](#Optimizing-the-precision-and-recall-of-a-classification-model)
-#   - [Plotting a receiver operating characteristic](#Plotting-a-receiver-operating-characteristic)
-#   - [The scoring metrics for multiclass classification](#The-scoring-metrics-for-multiclass-classification)
-# - [Dealing with class imbalance](#Dealing-with-class-imbalance)
-# - [Summary](#Summary)
+try:
+    df = pd.read_csv('https://archive.ics.uci.edu/ml/'
+                     'machine-learning-databases'
+                     '/breast-cancer-wisconsin/wdbc.data',
+                     header=None)
 
 
-
-
-
-
-# # Streamlining workflows with pipelines
-
-# ...
-
-# ## Loading the Breast Cancer Wisconsin dataset
-
-
-
-
-df = pd.read_csv('https://archive.ics.uci.edu/ml/'
-                 'machine-learning-databases'
-                 '/breast-cancer-wisconsin/wdbc.data', header=None)
-
-# if the Breast Cancer dataset is temporarily unavailable from the
-# UCI machine learning repository, un-comment the following line
-# of code to load the dataset from a local path:
-
-# df = pd.read_csv('wdbc.data', header=None)
+except URLError:
+    # The UCI server may have occasional issues.
+    try:
+        df = pd.read_csv(backup_url, header=None)
+    except URLError:
+        df = pd.read_csv('wdbc.data', header=None)
 
 df.head()
-
-
-
-
 df.shape
-
-
-
-
-
 
 X = df.loc[:, 2:].values
 y = df.loc[:, 1].values
 le = LabelEncoder()
 y = le.fit_transform(y)
 le.classes_
-
-
-
-
+np.bincount(y)
 le.transform(['M', 'B'])
 
-
-
-
-
-X_train, X_test, y_train, y_test =     train_test_split(X, y, 
+X_train, X_test, y_train, y_test = \
+    train_test_split(X, y, 
                      test_size=0.20,
                      stratify=y,
                      random_state=1)
 
 
-
-# ## Combining transformers and estimators in a pipeline
-
-
+# ============================================================
+# Combining transformers and estimators in a pipeline
+# ============================================================
 
 
 pipe_lr = make_pipeline(StandardScaler(),
@@ -158,33 +108,14 @@ test_acc = pipe_lr.score(X_test, y_test)
 print(f'Test accuracy: {test_acc:.3f}')
 
 
+# ============================================================
+# K-fold cross-validation
+# ============================================================
 
 
-
-
-
-# # Using k-fold cross validation to assess model performance
-
-# ...
-
-# ## The holdout method
-
-
-
-
-
-
-# ## K-fold cross-validation
-
-
-
-
-
-
-
-    
-
-kfold = StratifiedKFold(n_splits=10).split(X_train, y_train)
+kfold = StratifiedKFold(
+    n_splits=10, shuffle=True, random_state=1
+).split(X_train, y_train)
 
 scores = []
 for k, (train, test) in enumerate(kfold):
@@ -200,42 +131,36 @@ mean_acc = np.mean(scores)
 std_acc = np.std(scores)
 print(f'\nCV accuracy: {mean_acc:.3f} +/- {std_acc:.3f}')
 
-
-
-
+cv10 = StratifiedKFold(
+    n_splits=10, shuffle=True, random_state=1
+)
 
 scores = cross_val_score(estimator=pipe_lr,
                          X=X_train,
                          y=y_train,
-                         cv=10,
+                         cv=cv10,
                          n_jobs=1)
+
+
 print(f'CV accuracy scores: {scores}')
 print(f'CV accuracy: {np.mean(scores):.3f} '
       f'+/- {np.std(scores):.3f}')
 
 
-
-# # Debugging algorithms with learning curves
-
-
-# ## Diagnosing bias and variance problems with learning curves
-
-
-
-
-
-
-
+# ============================================================
+# Diagnosing bias and variance problems with learning curves
+# ============================================================
 
 
 pipe_lr = make_pipeline(StandardScaler(),
-                        LogisticRegression(penalty='l2', max_iter=10000))
+                        LogisticRegression(max_iter=10000))
 
-train_sizes, train_scores, test_scores =                learning_curve(estimator=pipe_lr,
+train_sizes, train_scores, test_scores =\
+                learning_curve(estimator=pipe_lr,
                                X=X_train,
                                y=y_train,
                                train_sizes=np.linspace(0.1, 1.0, 10),
-                               cv=10,
+                               cv=cv10,
                                n_jobs=1)
 
 train_mean = np.mean(train_scores, axis=1)
@@ -272,21 +197,20 @@ plt.tight_layout()
 plt.show()
 
 
-
-# ## Addressing over- and underfitting with validation curves
-
-
-
+# ============================================================
+# Addressing over- and underfitting with validation curves
+# ============================================================
 
 
-param_range = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+param_range = np.logspace(-3, 2, 6)
+# Same as [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
 train_scores, test_scores = validation_curve(
                 estimator=pipe_lr, 
                 X=X_train, 
                 y=y_train, 
                 param_name='logisticregression__C', 
                 param_range=param_range,
-                cv=10)
+                cv=cv10)
 
 train_mean = np.mean(train_scores, axis=1)
 train_std = np.std(train_scores, axis=1)
@@ -322,19 +246,17 @@ plt.tight_layout()
 plt.show()
 
 
-
-# # Fine-tuning machine learning models via grid search
-
-
-# ## Tuning hyperparameters via grid search 
-
-
+# ============================================================
+# Tuning hyperparameters via grid search
+# ============================================================
 
 
 pipe_svc = make_pipeline(StandardScaler(),
                          SVC(random_state=1))
 
-param_range = [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
+param_range = np.logspace(-4, 3, 8).tolist()
+# Same as [0.0001, 0.001, 0.01, 0.1,
+#          1.0, 10.0, 100.0, 1000.0]
 
 param_grid = [{'svc__C': param_range, 
                'svc__kernel': ['linear']},
@@ -346,14 +268,13 @@ gs = GridSearchCV(estimator=pipe_svc,
                   param_grid=param_grid, 
                   scoring='accuracy', 
                   refit=True,
-                  cv=10)
+                  cv=cv10,
+                  n_jobs=-1)
+
+
 gs = gs.fit(X_train, y_train)
 print(gs.best_score_)
 print(gs.best_params_)
-
-
-
-
 clf = gs.best_estimator_
 
 # clf.fit(X_train, y_train) 
@@ -363,48 +284,9 @@ clf = gs.best_estimator_
 print(f'Test accuracy: {clf.score(X_test, y_test):.3f}')
 
 
-
-
-
-
-pipe_svc = make_pipeline(
-    StandardScaler(),
-    SVC(random_state=1))
-
-param_grid = [{'svc__C': param_range,
-               'svc__kernel': ['linear']},
-              {'svc__C': param_range,
-               'svc__gamma': param_range,
-               'svc__kernel': ['rbg']}]
-
-
-rs = RandomizedSearchCV(estimator=pipe_svc,
-                        param_distributions=param_grid,
-                        scoring='accuracy',
-                        refit=True,
-                        n_iter=20,
-                        cv=10,
-                        random_state=1,
-                        n_jobs=-1)
-
-
-
-
-rs = rs.fit(X_train, y_train)
-print(rs.best_score_)
-
-
-
-
-print(rs.best_params_)
-
-
-# ## Exploring hyperparameter configurations more widely with randomized search
-
-
-
-
-
+# ============================================================
+# Exploring hyperparameter configurations more widely with randomized search
+# ============================================================
 
 
 param_range = [0.0001, 0.001, 0.01, 0.1,
@@ -416,13 +298,43 @@ np.random.seed(1)
 param_range.rvs(10)
 
 
-# ## More resource-efficient hyperparameter search with successive halving
+pipe_svc = make_pipeline(
+    StandardScaler(),
+    SVC(random_state=1))
+
+param_grid = [{'svc__C': param_range,
+               'svc__kernel': ['linear']},
+              {'svc__C': param_range,
+               'svc__gamma': param_range,
+               'svc__kernel': ['rbf']}]
 
 
+rs = RandomizedSearchCV(estimator=pipe_svc,
+                        param_distributions=param_grid,
+                        scoring='accuracy',
+                        refit=True,
+                        n_iter=50,
+                        cv=cv10,
+                        random_state=1,
+                        n_jobs=-1)
 
 
+rs = rs.fit(X_train, y_train)
+print(rs.best_score_)
+print(rs.best_params_)
+clf = rs.best_estimator_
+
+print(f'Test accuracy: {clf.score(X_test, y_test):.3f}')
 
 
+# ============================================================
+# More resource-efficient hyperparameter search with successive halving
+# ============================================================
+
+
+cv5 = StratifiedKFold(
+    n_splits=5, shuffle=True, random_state=1
+)
 
 hs = HalvingRandomSearchCV(
     pipe_svc,
@@ -431,30 +343,33 @@ hs = HalvingRandomSearchCV(
     resource='n_samples',
     factor=1.5,
     random_state=1,
+    cv=cv5,
     n_jobs=-1)
 
 
-
+# Use pprint to display longer dictionaries over multiple lines.
 
 hs = hs.fit(X_train, y_train)
 print(hs.best_score_)
-print(hs.best_params_)
-
-
-
-
+pprint(hs.best_params_)
 clf = hs.best_estimator_
 print(f'Test accuracy: {hs.score(X_test, y_test):.3f}')
 
 
-
-# ## Algorithm selection with nested cross-validation
-
-
-
+# ============================================================
+# Algorithm selection with nested cross-validation
+# ============================================================
 
 
+param_range = np.logspace(-4, 3, 8).tolist()
+# Same as [0.0001, 0.001, 0.01, 0.1,
+#          1.0, 10.0, 100.0, 1000.0]
 
+param_grid = [{'svc__C': param_range,
+               'svc__kernel': ['linear']},
+              {'svc__C': param_range,
+               'svc__gamma': param_range,
+               'svc__kernel': ['rbf']}]
 
 gs = GridSearchCV(estimator=pipe_svc,
                   param_grid=param_grid,
@@ -463,12 +378,30 @@ gs = GridSearchCV(estimator=pipe_svc,
 
 scores = cross_val_score(gs, X_train, y_train, 
                          scoring='accuracy', cv=5)
+
+
 print(f'CV accuracy: {np.mean(scores):.3f} '
       f'+/- {np.std(scores):.3f}')
 
 
+cv_outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=1)
 
+scores = []
+best_params = []
 
+for fold, (train_idx, test_idx) in enumerate(
+    cv_outer.split(X_train, y_train)
+):
+    gs.fit(X_train[train_idx], y_train[train_idx])
+    score = gs.score(X_train[test_idx], y_train[test_idx])
+    scores.append(score)
+    best_params.append(gs.best_params_)
+
+    print(f'Fold {fold + 1}:')
+    print(f'Best parameters: {gs.best_params_}')
+    print(f'Accuracy: {score:.3f}\n')
+
+print(f'CV accuracy: {np.mean(scores):.3f} +/- {np.std(scores):.3f}')
 
 gs = GridSearchCV(estimator=DecisionTreeClassifier(random_state=0),
                   param_grid=[{'max_depth': [1, 2, 3, 4, 5, 6, 7, None]}],
@@ -477,86 +410,75 @@ gs = GridSearchCV(estimator=DecisionTreeClassifier(random_state=0),
 
 scores = cross_val_score(gs, X_train, y_train, 
                          scoring='accuracy', cv=5)
+
+
 print(f'CV accuracy: {np.mean(scores):.3f} '
       f'+/- {np.std(scores):.3f}')
 
 
+cv_outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=1)
 
-# # Looking at different performance evaluation metrics
+scores = []
+best_params = []
 
-# ...
+for fold, (train_idx, test_idx) in enumerate(
+    cv_outer.split(X_train, y_train)
+):
+    gs.fit(X_train[train_idx], y_train[train_idx])
+    score = gs.score(X_train[test_idx], y_train[test_idx])
+    scores.append(score)
+    best_params.append(gs.best_params_)
 
-# ## Reading a confusion matrix
+    print(f'Fold {fold + 1}:')
+    print(f'Best parameters: {gs.best_params_}')
+    print(f'Accuracy: {score:.3f}\n')
+
+print(f'CV accuracy: {np.mean(scores):.3f} +/- {np.std(scores):.3f}')
 
 
-
-
-
-
+# ============================================================
+# Reading a confusion matrix
+# ============================================================
 
 
 pipe_svc.fit(X_train, y_train)
 y_pred = pipe_svc.predict(X_test)
 confmat = confusion_matrix(y_true=y_test, y_pred=y_pred)
 print(confmat)
-
-
-
-
 fig, ax = plt.subplots(figsize=(2.5, 2.5))
 ax.matshow(confmat, cmap=plt.cm.Blues, alpha=0.3)
 for i in range(confmat.shape[0]):
     for j in range(confmat.shape[1]):
         ax.text(x=j, y=i, s=confmat[i, j], va='center', ha='center')
+
+
 ax.xaxis.set_ticks_position('bottom')
 
 plt.xlabel('Predicted label')
 plt.ylabel('True label')
 
 plt.tight_layout()
-#plt.savefig('figures/06_09.png', dpi=300)
+# plt.savefig('figures/06_09.png', dpi=300)
 plt.show()
 
 
-# ### Additional Note
-
-# Remember that we previously encoded the class labels so that *malignant* examples are the "postive" class (1), and *benign* examples are the "negative" class (0):
-
+# ============================================================
+# Additional Note
+# ============================================================
 
 
 le.transform(['M', 'B'])
-
-
-
-
 confmat = confusion_matrix(y_true=y_test, y_pred=y_pred)
 print(confmat)
-
-
-# Next, we printed the confusion matrix like so:
-
-
-
 confmat = confusion_matrix(y_true=y_test, y_pred=y_pred)
 print(confmat)
-
-
-# Note that the (true) class 0 examples that are correctly predicted as class 0 (true negatives) are now in the upper left corner of the matrix (index 0, 0). In order to change the ordering so that the true negatives are in the lower right corner (index 1,1) and the true positves are in the upper left, we can use the `labels` argument like shown below:
-
-
-
 confmat = confusion_matrix(y_true=y_test, y_pred=y_pred, labels=[1, 0])
 print(confmat)
 
 
-# We conclude:
-# 
-# Assuming that class 1 (malignant) is the positive class in this example, our model correctly classified 71 of the examples that belong to class 0 (true negatives) and 40 examples that belong to class 1 (true positives), respectively. However, our model also incorrectly misclassified 1 example from class 0 as class 1 (false positive), and it predicted that 2 examples are benign although it is a malignant tumor (false negatives).
-
-
-# ## Optimizing the precision and recall of a classification model
-
-
+# ============================================================
+# Optimizing the precision and recall of a classification model
+# ============================================================
 
 
 pre_val = precision_score(y_true=y_test, y_pred=y_pred)
@@ -570,10 +492,6 @@ print(f'F1: {f1_val:.3f}')
 
 mcc_val = matthews_corrcoef(y_true=y_test, y_pred=y_pred)
 print(f'MCC: {mcc_val:.3f}')
-
-
-
-
 
 scorer = make_scorer(f1_score, pos_label=0)
 
@@ -590,29 +508,56 @@ gs = GridSearchCV(estimator=pipe_svc,
                   scoring=scorer,
                   cv=10,
                   n_jobs=-1)
+
+
 gs = gs.fit(X_train, y_train)
 print(gs.best_score_)
 print(gs.best_params_)
 
 
+# ============================================================
+# Tuning the decision threshold
+# ============================================================
 
-# ## Plotting a receiver operating characteristic
+
+pipe_svc.fit(X_train, y_train)
+y_pred_default = pipe_svc.predict(X_test)
+
+tuned_svc = TunedThresholdClassifierCV(
+    estimator=pipe_svc,
+    scoring='recall',
+    cv=cv5,
+    n_jobs=-1)
+
+tuned_svc.fit(X_train, y_train)
+y_pred_tuned = tuned_svc.predict(X_test)
+
+rec_default = recall_score(y_test, y_pred_default)
+rec_tuned = recall_score(y_test, y_pred_tuned)
+pre_tuned = precision_score(y_test, y_pred_tuned)
+
+print(f'Recall before tuning: {rec_default:.3f}')
+print(f'Recall after tuning: {rec_tuned:.3f}')
+print(f'Precision after tuning: {pre_tuned:.3f}')
+print(f'Best threshold: {tuned_svc.best_threshold_:.3f}')
 
 
-
+# ============================================================
+# Plotting a receiver operating characteristic
+# ============================================================
 
 
 pipe_lr = make_pipeline(StandardScaler(),
                         PCA(n_components=2),
-                        LogisticRegression(penalty='l2', 
-                                           random_state=1,
+                        LogisticRegression(random_state=1,
                                            solver='lbfgs',
                                            C=100.0))
 
 X_train2 = X_train[:, [4, 14]]
     
 
-cv = list(StratifiedKFold(n_splits=3).split(X_train, y_train))
+cv3 = StratifiedKFold(n_splits=3)
+cv = list(cv3.split(X_train2, y_train))
 
 fig = plt.figure(figsize=(7, 5))
 
@@ -645,6 +590,8 @@ mean_tpr[-1] = 1.0
 mean_auc = auc(mean_fpr, mean_tpr)
 plt.plot(mean_fpr, mean_tpr, 'k--',
          label=f'Mean ROC (area = {mean_auc:.2f})', lw=2)
+
+
 plt.plot([0, 0, 1],
          [0, 1, 1],
          linestyle=':',
@@ -662,9 +609,9 @@ plt.tight_layout()
 plt.show()
 
 
-
-# ## The scoring metrics for multiclass classification
-
+# ============================================================
+# The scoring metrics for multiclass classification
+# ============================================================
 
 
 pre_scorer = make_scorer(score_func=precision_score, 
@@ -673,22 +620,15 @@ pre_scorer = make_scorer(score_func=precision_score,
                          average='micro')
 
 
-# ## Dealing with class imbalance
-
+# ============================================================
+# Dealing with class imbalance
+# ============================================================
 
 
 X_imb = np.vstack((X[y == 0], X[y == 1][:40]))
 y_imb = np.hstack((y[y == 0], y[y == 1][:40]))
-
-
-
-
 y_pred = np.zeros(y_imb.shape[0])
-np.mean(y_pred == y_imb) * 100
-
-
-
-
+print(np.mean(y_pred == y_imb) * 100)
 
 print('Number of class 1 examples before:', X_imb[y_imb == 1].shape[0])
 
@@ -699,29 +639,21 @@ X_upsampled, y_upsampled = resample(X_imb[y_imb == 1],
                                     random_state=123)
 
 print('Number of class 1 examples after:', X_upsampled.shape[0])
-
-
-
-
 X_bal = np.vstack((X[y == 0], X_upsampled))
 y_bal = np.hstack((y[y == 0], y_upsampled))
-
-
-
-
 y_pred = np.zeros(y_bal.shape[0])
-np.mean(y_pred == y_bal) * 100
+print(np.mean(y_pred == y_bal) * 100)
 
 
-
-# # Summary
-
-# ...
-
-# ---
-# 
-# Readers may ignore the next cell.
+# ============================================================
+# Balanced accuracy and recall
+# ============================================================
 
 
+y_pred = np.zeros(y_imb.shape[0])
 
+bal_acc = balanced_accuracy_score(y_imb, y_pred)
+avg_rec = recall_score(y_imb, y_pred, average='macro')
 
+print(f'Balanced accuracy: {bal_acc:.3f}')
+print(f'Average recall: {avg_rec:.3f}')

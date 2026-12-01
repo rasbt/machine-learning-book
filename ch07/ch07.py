@@ -12,7 +12,6 @@ from sklearn.base import ClassifierMixin
 from sklearn.preprocessing import LabelEncoder
 from sklearn.base import clone
 from sklearn.pipeline import _name_estimators
-import operator
 from sklearn import datasets
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
@@ -30,102 +29,48 @@ from sklearn.ensemble import BaggingClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.ensemble import AdaBoostClassifier
 import xgboost as xgb
+import subprocess
 
-# # Machine Learning with PyTorch and Scikit-Learn  
-# # -- Code Examples
 
-# ## Package version checks
-
-# Add folder to path in order to load from the check_packages.py script:
-
+# ============================================================
+# Package version checks
+# ============================================================
 
 
 sys.path.insert(0, '..')
 
 
-# Check recommended package versions:
-
-
-
-
-
 d = {
-    'numpy': '1.21.2',
+    'numpy': '2.4.6',
     'scipy': '1.7.0',
-    'matplotlib': '3.4.3',
-    'sklearn': '1.0',
-    'pandas': '1.3.2',
-    'xgboost': '1.5.0',
+    'matplotlib': '3.10.8',
+    'sklearn': '1.8.0',
+    'pandas': '2.2.3',
+    'xgboost': '3.2.0',
 }
 check_packages(d)
 
 
-# # Chapter 7 - Combining Different Models for Ensemble Learning
-
-
-# ### Overview
-
-# - [Learning with ensembles](#Learning-with-ensembles)
-# - [Combining classifiers via majority vote](#Combining-classifiers-via-majority-vote)
-#     - [Implementing a simple majority vote classifier](#Implementing-a-simple-majority-vote-classifier)
-#     - [Using the majority voting principle to make predictions](#Using-the-majority-voting-principle-to-make-predictions)
-#     - [Evaluating and tuning the ensemble classifier](#Evaluating-and-tuning-the-ensemble-classifier)
-# - [Bagging – building an ensemble of classifiers from bootstrap samples](#Bagging----Building-an-ensemble-of-classifiers-from-bootstrap-samples)
-#     - [Bagging in a nutshell](#Bagging-in-a-nutshell)
-#     - [Applying bagging to classify examples in the Wine dataset](#Applying-bagging-to-classify-examples-in-the-Wine-dataset)
-# - [Leveraging weak learners via adaptive boosting](#Leveraging-weak-learners-via-adaptive-boosting)
-#     - [How boosting works](#How-boosting-works)
-#     - [Applying AdaBoost using scikit-learn](#Applying-AdaBoost-using-scikit-learn)
-# - [Gradient boosting -- training an ensemble based on loss gradients](#Gradient-boosting----training-an-ensemble-based-on-loss-gradients)
-#   - [Comparing AdaBoost with gradient boosting](#Comparing-AdaBoost-with-gradient-boosting)
-#   - [Outlining the general gradient boosting algorithm](#Outlining-the-general-gradient-boosting-algorithm)
-#   - [Explaining the gradient boosting algorithm for classification](#Explaining-the-gradient-boosting-algorithm-for-classification)
-#   - [Illustrating gradient boosting for classification](#Illustrating-gradient-boosting-for-classification)
-#   - [Using XGBoost](#Using-XGBoost)
-# - [Summary](#Summary)
-
-
-
-
-
-
-# # Learning with ensembles
-
-
-
-
-
-
-
-
-
-
-
+# ============================================================
+# Learning with ensembles
+# ============================================================
 
 
 def ensemble_error(n_classifier, error):
     k_start = int(math.ceil(n_classifier / 2.))
-    probs = [comb(n_classifier, k) * error**k * (1-error)**(n_classifier - k)
+    probs = [comb(n_classifier, k) *
+             error**k *
+             (1-error)**(n_classifier - k)
              for k in range(k_start, n_classifier + 1)]
     return sum(probs)
 
 
-
-
-ensemble_error(n_classifier=11, error=0.25)
-
-
-
-
+print(ensemble_error(n_classifier=11, error=0.25))
 
 
 error_range = np.arange(0.0, 1.01, 0.01)
 ens_errors = [ensemble_error(n_classifier=11, error=error)
               for error in error_range]
-
-
-
-
 
 
 plt.plot(error_range, 
@@ -143,22 +88,17 @@ plt.xlabel('Base error')
 plt.ylabel('Base/Ensemble error')
 plt.legend(loc='upper left')
 plt.grid(alpha=0.5)
-#plt.savefig('figures/07_03.png', dpi=300)
+# plt.savefig('figures/07_03.png', dpi=300)
 plt.show()
 
 
-
-# # Combining classifiers via majority vote
-
-# ## Implementing a simple majority vote classifier 
-
+# ============================================================
+# Implementing a simple majority vote classifier
+# ============================================================
 
 
-
-np.argmax(np.bincount([0, 0, 1], 
-                      weights=[0.2, 0.2, 0.6]))
-
-
+print(np.argmax(np.bincount([0, 0, 1],
+                       weights=[0.2, 0.2, 0.6])))
 
 
 ex = np.array([[0.9, 0.1],
@@ -168,26 +108,16 @@ ex = np.array([[0.9, 0.1],
 p = np.average(ex, 
                axis=0, 
                weights=[0.2, 0.2, 0.6])
-p
+
+
+print(p)
+print(np.argmax(p))
 
 
 
+class MajorityVoteClassifier(ClassifierMixin,
+                             BaseEstimator):
 
-np.argmax(p)
-
-
-
-
-
-# Scikit-learn 0.16 and newer requires reversing the parent classes
-# See https://github.com/rasbt/machine-learning-book/discussions/205 for more details
-import sklearn
-base_classes = (ClassifierMixin, BaseEstimator) if sklearn.__version__ >= "0.16" else (BaseEstimator, ClassifierMixin)
-
-# class MajorityVoteClassifier(BaseEstimator, 
-#                             ClassifierMixin):
-
-class MajorityVoteClassifier(*base_classes):
     """ A majority vote ensemble classifier
 
     Parameters
@@ -235,9 +165,11 @@ class MajorityVoteClassifier(*base_classes):
                              f"; got (vote={self.vote})")
 
         if self.weights and len(self.weights) != len(self.classifiers):
-            raise ValueError(f'Number of classifiers and weights must be equal'
-                             f'; got {len(self.weights)} weights,'
-                             f' {len(self.classifiers)} classifiers')
+            raise ValueError(
+                f'Number of classifiers and weights must be equal; '
+                f'got {len(self.weights)} weights, '
+                f'{len(self.classifiers)} classifiers'
+            )
 
         # Use LabelEncoder to ensure class labels start with 0, which
         # is important for np.argmax call in self.predict
@@ -287,8 +219,8 @@ class MajorityVoteClassifier(*base_classes):
         Parameters
         ----------
         X : {array-like, sparse matrix}, shape = [n_examples, n_features]
-            Training vectors, where n_examples is the number of examples and
-            n_features is the number of features.
+            Training vectors, where n_examples is the number of
+            examples and n_features is the number of features.
 
         Returns
         ----------
@@ -313,11 +245,9 @@ class MajorityVoteClassifier(*base_classes):
             return out
 
 
-
-# ## Using the majority voting principle to make predictions
-
-
-
+# ============================================================
+# Using the majority voting principle to make predictions
+# ============================================================
 
 
 iris = datasets.load_iris()
@@ -325,18 +255,14 @@ X, y = iris.data[50:, [1, 2]], iris.target[50:]
 le = LabelEncoder()
 y = le.fit_transform(y)
 
-X_train, X_test, y_train, y_test =       train_test_split(X, y, 
+X_train, X_test, y_train, y_test =\
+       train_test_split(X, y, 
                         test_size=0.5, 
                         random_state=1,
                         stratify=y)
 
 
-
-
-
-
-clf1 = LogisticRegression(penalty='l2', 
-                          C=0.001,
+clf1 = LogisticRegression(C=0.001,
                           solver='lbfgs',
                           random_state=1)
 
@@ -350,6 +276,8 @@ clf3 = KNeighborsClassifier(n_neighbors=1,
 
 pipe1 = Pipeline([['sc', StandardScaler()],
                   ['clf', clf1]])
+
+
 pipe3 = Pipeline([['sc', StandardScaler()],
                   ['clf', clf3]])
 
@@ -364,8 +292,6 @@ for clf, label in zip([pipe1, clf2, pipe3], clf_labels):
                              scoring='roc_auc')
     print(f'ROC AUC: {scores.mean():.2f} '
           f'(+/- {scores.std():.2f}) [{label}]')
-
-
 
 
 # Majority Rule (hard) Voting
@@ -385,16 +311,15 @@ for clf, label in zip(all_clf, clf_labels):
           f'(+/- {scores.std():.2f}) [{label}]')
 
 
-
-# # Evaluating and tuning the ensemble classifier
-
-
-
+# ============================================================
+# Evaluating and tuning the ensemble classifier
+# ============================================================
 
 
 colors = ['black', 'orange', 'blue', 'green']
 linestyles = [':', '--', '-.', '-']
-for clf, label, clr, ls         in zip(all_clf,
+for clf, label, clr, ls \
+        in zip(all_clf,
                clf_labels, colors, linestyles):
 
     # assuming the label of the positive class is 1
@@ -421,18 +346,10 @@ plt.xlabel('False positive rate (FPR)')
 plt.ylabel('True positive rate (TPR)')
 
 
-#plt.savefig('figures/07_04', dpi=300)
+# plt.savefig('figures/07_04', dpi=300)
 plt.show()
-
-
-
-
 sc = StandardScaler()
 X_train_std = sc.fit_transform(X_train)
-
-
-
-
 
 
 all_clf = [pipe1, clf2, pipe3, mv_clf]
@@ -454,7 +371,10 @@ for idx, clf, tt in zip(product([0, 1], [0, 1]),
                         all_clf, clf_labels):
     clf.fit(X_train_std, y_train)
     
-    Z = clf.predict(np.c_[xx.ravel(), yy.ravel()])
+    with np.errstate(divide='ignore',
+                     over='ignore',
+                     invalid='ignore'):
+        Z = clf.predict(np.c_[xx.ravel(), yy.ravel()])
     Z = Z.reshape(xx.shape)
 
     axarr[idx[0], idx[1]].contourf(xx, yy, Z, alpha=0.3)
@@ -476,22 +396,16 @@ for idx, clf, tt in zip(product([0, 1], [0, 1]),
 plt.text(-3.5, -5., 
          s='Sepal width [standardized]', 
          ha='center', va='center', fontsize=12)
+
+
 plt.text(-12.5, 4.5, 
          s='Petal length [standardized]', 
          ha='center', va='center', 
          fontsize=12, rotation=90)
 
-#plt.savefig('figures/07_05', dpi=300)
+# plt.savefig('figures/07_05', dpi=300)
 plt.show()
-
-
-
-
 mv_clf.get_params()
-
-
-
-
 
 
 params = {'decisiontreeclassifier__max_depth': [1, 2],
@@ -501,6 +415,8 @@ grid = GridSearchCV(estimator=mv_clf,
                     param_grid=params,
                     cv=10,
                     scoring='roc_auc')
+
+
 grid.fit(X_train, y_train)
 
 for r, _ in enumerate(grid.cv_results_['mean_test_score']):
@@ -510,61 +426,17 @@ for r, _ in enumerate(grid.cv_results_['mean_test_score']):
     print(f'{mean_score:.3f} +/- {std_dev:.2f} {params}')
 
 
-
-
 print(f'Best parameters: {grid.best_params_}')
 print(f'ROC AUC: {grid.best_score_:.2f}')
-
-
-# **Note**  
-# By default, the default setting for `refit` in `GridSearchCV` is `True` (i.e., `GridSeachCV(..., refit=True)`), which means that we can use the fitted `GridSearchCV` estimator to make predictions via the `predict` method, for example:
-# 
-#     grid = GridSearchCV(estimator=mv_clf, 
-#                         param_grid=params, 
-#                         cv=10, 
-#                         scoring='roc_auc')
-#     grid.fit(X_train, y_train)
-#     y_pred = grid.predict(X_test)
-# 
-# In addition, the "best" estimator can directly be accessed via the `best_estimator_` attribute.
-
-
-
 grid.best_estimator_.classifiers
-
-
-
-
 mv_clf = grid.best_estimator_
-
-
-
-
 mv_clf.set_params(**grid.best_estimator_.get_params())
-
-
-
-
 mv_clf
 
 
-
-# # Bagging -- Building an ensemble of classifiers from bootstrap samples
-
-
-
-
-
-# ## Bagging in a nutshell
-
-
-
-
-
-# ## Applying bagging to classify examples in the Wine dataset
-
-
-
+# ============================================================
+# Applying bagging to classify examples in the Wine dataset
+# ============================================================
 
 
 df_wine = pd.read_csv('https://archive.ics.uci.edu/ml/'
@@ -573,8 +445,9 @@ df_wine = pd.read_csv('https://archive.ics.uci.edu/ml/'
 
 df_wine.columns = ['Class label', 'Alcohol', 'Malic acid', 'Ash',
                    'Alcalinity of ash', 'Magnesium', 'Total phenols',
-                   'Flavanoids', 'Nonflavanoid phenols', 'Proanthocyanins',
-                   'Color intensity', 'Hue', 'OD280/OD315 of diluted wines',
+                   'Flavanoids', 'Nonflavanoid phenols',
+                   'Proanthocyanins', 'Color intensity', 'Hue',
+                   'OD280/OD315 of diluted wines',
                    'Proline']
 
 # if the Wine dataset is temporarily unavailable from the
@@ -590,27 +463,20 @@ y = df_wine['Class label'].values
 X = df_wine[['Alcohol', 'OD280/OD315 of diluted wines']].values
 
 
-
-
-
-
 le = LabelEncoder()
 y = le.fit_transform(y)
 
-X_train, X_test, y_train, y_test =            train_test_split(X, y, 
+X_train, X_test, y_train, y_test =\
+            train_test_split(X, y, 
                              test_size=0.2, 
                              random_state=1,
                              stratify=y)
-
-
-
-
 
 tree = DecisionTreeClassifier(criterion='entropy', 
                               max_depth=None,
                               random_state=1)
 
-bag = BaggingClassifier(base_estimator=tree,
+bag = BaggingClassifier(estimator=tree,
                         n_estimators=500, 
                         max_samples=1.0, 
                         max_features=1.0, 
@@ -618,10 +484,6 @@ bag = BaggingClassifier(base_estimator=tree,
                         bootstrap_features=False, 
                         n_jobs=1, 
                         random_state=1)
-
-
-
-
 
 
 tree = tree.fit(X_train, y_train)
@@ -641,10 +503,6 @@ bag_train = accuracy_score(y_train, y_train_pred)
 bag_test = accuracy_score(y_test, y_test_pred) 
 print(f'Bagging train/test accuracies '
       f'{bag_train:.3f}/{bag_test:.3f}')
-
-
-
-
 
 
 x_min = X_train[:, 0].min() - 1
@@ -690,23 +548,13 @@ plt.text(0, -0.2,
          fontsize=12,
          transform=axarr[1].transAxes)
 
-#plt.savefig('figures/07_08.png', dpi=300, bbox_inches='tight')
+# plt.savefig('figures/07_08.png', dpi=300, bbox_inches='tight')
 plt.show()
 
 
-
-# # Leveraging weak learners via adaptive boosting
-
-# ## How boosting works
-
-
-
-
-
-
-
-
-
+# ============================================================
+# How boosting works
+# ============================================================
 
 
 y = np.array([1, 1, 1, -1, -1, -1,  1,  1,  1, -1])
@@ -717,60 +565,33 @@ print(weights)
 
 epsilon = np.mean(~correct)
 print(epsilon)
-
-
-
-
 alpha_j = 0.5 * np.log((1-epsilon) / epsilon)
 print(alpha_j)
-
-
-
-
 update_if_correct = 0.1 * np.exp(-alpha_j * 1 * 1)
 print(update_if_correct)
-
-
-
-
 update_if_wrong_1 = 0.1 * np.exp(-alpha_j * 1 * -1)
 print(update_if_wrong_1)
-
-
-
-
 update_if_wrong_2 = 0.1 * np.exp(-alpha_j * -1 * 1)
 print(update_if_wrong_2)
-
-
-
-
 weights = np.where(correct == 1, update_if_correct, update_if_wrong_1)
 print(weights)
-
-
-
-
 normalized_weights = weights / np.sum(weights)
 print(normalized_weights)
 
 
-# ## Applying AdaBoost using scikit-learn
-
-
-
+# ============================================================
+# Applying AdaBoost using scikit-learn
+# ============================================================
 
 
 tree = DecisionTreeClassifier(criterion='entropy', 
                               max_depth=1,
                               random_state=1)
 
-ada = AdaBoostClassifier(base_estimator=tree,
+ada = AdaBoostClassifier(estimator=tree,
                          n_estimators=500, 
                          learning_rate=0.1,
                          random_state=1)
-
-
 
 
 tree = tree.fit(X_train, y_train)
@@ -790,8 +611,6 @@ ada_train = accuracy_score(y_train, y_train_pred)
 ada_test = accuracy_score(y_test, y_test_pred) 
 print(f'AdaBoost train/test accuracies '
       f'{ada_train:.3f}/{ada_test:.3f}')
-
-
 
 
 x_min, x_max = X_train[:, 0].min() - 1, X_train[:, 0].max() + 1
@@ -833,50 +652,19 @@ plt.text(0, -0.2,
 plt.show()
 
 
-# # Gradient boosting -- training an ensemble based on loss gradients
-
-# ## Comparing AdaBoost with gradient boosting
-
-# ## Outlining the general gradient boosting algorithm
-
-# ## Explaining the gradient boosting algorithm for classification
-
-# ## Illustrating gradient boosting for classification
+# ============================================================
+# Using XGBoost
+# ============================================================
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# ## Using XGboost 
-
-
-
-
-
-
-
+# !uv add xgboost
+# !pip install xgboost
 xgb.__version__
-
-
-
-
-model = xgb.XGBClassifier(n_estimators=1000, learning_rate=0.01, max_depth=4, random_state=1, use_label_encoder=False)
+model = xgb.XGBClassifier(n_estimators=1000,
+                          learning_rate=0.01,
+                          max_depth=4,
+                          eval_metric='logloss',
+                          random_state=1)
 
 
 gbm = model.fit(X_train, y_train)
@@ -886,24 +674,23 @@ y_test_pred = gbm.predict(X_test)
 
 gbm_train = accuracy_score(y_train, y_train_pred) 
 gbm_test = accuracy_score(y_test, y_test_pred) 
-print(f'XGboost train/test accuracies '
+print(f'XGBoost train/test accuracies '
       f'{gbm_train:.3f}/{gbm_test:.3f}')
 
 
-
-# # Summary
-
-# ...
-
-# ---
-# 
-# Readers may ignore the next cell.
+# ============================================================
+# Summary
+# ============================================================
 
 
-
-
-
-
-
-
-
+subprocess.run(
+    [
+        'python',
+        '../.convert_notebook_to_script.py',
+        '--input',
+        'ch07.ipynb',
+        '--output',
+        'ch07.py',
+    ],
+    check=True,
+)

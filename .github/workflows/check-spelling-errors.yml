@@ -1,0 +1,37 @@
+name: Spell Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  spellcheck:
+    runs-on: ubuntu-latest
+    env:
+      SKIP_EXPENSIVE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install codespell
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          uv sync --dev --python=3.13
+          uv add codespell
+      - name: Run codespell
+        run: |
+          skip_files=(
+            ch02/iris.names.txt
+            ch03/iris.names.txt
+            ch09/AmesHousing.txt
+            ch09/DataDocumentation.txt
+          )
+          skip_arg=$(IFS=,; echo "${skip_files[*]}")
+          uv run codespell \
+            -L "ocassion,occassion,ot,te,tje,fpr,FPR" \
+            --skip "$skip_arg" \
+            **/*.{txt,md,py}

@@ -1,0 +1,31 @@
+# Copyright (c) Sebastian Raschka under Apache License 2.0 (see LICENSE.txt)
+# Source for "Build a Reasoning Model (From Scratch)": https://mng.bz/lZ5B
+# Code repository: https://github.com/rasbt/reasoning-from-scratch
+
+name: Notebook Line Length Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  notebook-line-length:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - name: Install notebook parser dependency
+      run: |
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        uv add nbformat
+    - name: Check notebook line lengths (<= 75 chars)
+      run: |
+        uv run python .github/scripts/check_notebook_line_length.py \
+          --max-len 75 \
+          --exclude ".ipynb_checkpoints/*" \
+          "**/*.ipynb"

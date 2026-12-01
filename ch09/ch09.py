@@ -22,121 +22,28 @@ from sklearn.preprocessing import PolynomialFeatures
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 
-# # Machine Learning with PyTorch and Scikit-Learn  
-# # -- Code Examples
 
-# ## Package version checks
-
-# Add folder to path in order to load from the check_packages.py script:
-
+# ============================================================
+# Package version checks
+# ============================================================
 
 
 sys.path.insert(0, '..')
 
 
-# Check recommended package versions:
-
-
-
-
-
 d = {
-    'numpy': '1.21.2',
-    'mlxtend': '0.19.0',
-    'matplotlib': '3.4.3',
-    'sklearn': '1.0',
-    'pandas': '1.3.2',
+    'numpy': '2.4.6',
+    'mlxtend': '0.23.4',
+    'matplotlib': '3.10.8',
+    'sklearn': '1.8.0',
+    'pandas': '2.2.3',
 }
 check_packages(d)
 
 
-# # Chapter 09 - Predicting Continuous Target Variables with Regression Analysis
-
-
-# ### Overview
-
-# - [Introducing regression](#Introducing-linear-regression)
-#   - [Simple linear regression](#Simple-linear-regression)
-# - [Exploring the Ames Housing Dataset](#Exploring-the-Ames-Housing-Dataset)
-#   - [Loading the Ames Housing dataset into a data frame](Loading-the-Ames-Housing-dataset-into-a-data-frame)
-#   - [Visualizing the important characteristics of a dataset](#Visualizing-the-important-characteristics-of-a-dataset)
-# - [Implementing an ordinary least squares linear regression model](#Implementing-an-ordinary-least-squares-linear-regression-model)
-#   - [Solving regression for regression parameters with gradient descent](#Solving-regression-for-regression-parameters-with-gradient-descent)
-#   - [Estimating the coefficient of a regression model via scikit-learn](#Estimating-the-coefficient-of-a-regression-model-via-scikit-learn)
-# - [Fitting a robust regression model using RANSAC](#Fitting-a-robust-regression-model-using-RANSAC)
-# - [Evaluating the performance of linear regression models](#Evaluating-the-performance-of-linear-regression-models)
-# - [Using regularized methods for regression](#Using-regularized-methods-for-regression)
-# - [Turning a linear regression model into a curve - polynomial regression](#Turning-a-linear-regression-model-into-a-curve---polynomial-regression)
-#   - [Modeling nonlinear relationships in the Ames Housing dataset](#Modeling-nonlinear-relationships-in-the-Ames-Housing-dataset)
-#   - [Dealing with nonlinear relationships using random forests](#Dealing-with-nonlinear-relationships-using-random-forests)
-#     - [Decision tree regression](#Decision-tree-regression)
-#     - [Random forest regression](#Random-forest-regression)
-# - [Summary](#Summary)
-
-
-
-
-
-
-# # Introducing linear regression
-
-# ## Simple linear regression
-
-
-
-
-
-# ## Multiple linear regression
-
-
-
-
-
-
-# # Exploring the Ames Housing dataset
-
-# ## Loading the Ames Housing dataset into a data frame
-
-# - Dataset source: http://jse.amstat.org/v19n3/decock/AmesHousing.txt
-# - Dataset documentation: http://jse.amstat.org/v19n3/decock/DataDocumentation.txt
-# - Dataset write-up: http://jse.amstat.org/v19n3/decock.pdf
-
-# - `'Overall Qual'`: Rates the overall material and finish of the house
-# 
-#        10	Very Excellent
-#        9	Excellent
-#        8	Very Good
-#        7	Good
-#        6	Above Average
-#        5	Average
-#        4	Below Average
-#        3	Fair
-#        2	Poor
-#        1	Very Poor
-# 	
-# - `'Overall Cond'`: Rates the overall condition of the house
-# 
-#        10	Very Excellent
-#        9	Excellent
-#        8	Very Good
-#        7	Good
-#        6	Above Average	
-#        5	Average
-#        4	Below Average	
-#        3	Fair
-#        2	Poor
-#        1	Very Poor
-# - `'Gr Liv Area'`: Above grade (ground) living area square feet
-# - `'Central Air'`: Central air conditioning
-# 
-#        N	No
-#        Y	Yes
-# 
-# - `'Total Bsmt SF'`: Total square feet of basement area
-# - `'SalePrice'`: Sale price $$
-
-
-
+# ============================================================
+# Loading the Ames Housing dataset into a data frame
+# ============================================================
 
 
 columns = ['Overall Qual', 'Overall Cond', 'Gr Liv Area',
@@ -147,66 +54,42 @@ df = pd.read_csv('http://jse.amstat.org/v19n3/decock/AmesHousing.txt',
                  usecols=columns)
 
 df.head()
-
-
-
-
 df.shape
-
-
-
-
 df['Central Air'] = df['Central Air'].map({'N': 0, 'Y': 1})
-
-
-
-
 df.isnull().sum()
-
-
-
-
 # remove rows that contain missing values
 
 df = df.dropna(axis=0)
 df.isnull().sum()
 
 
-
-# ## Visualizing the important characteristics of a dataset
-
-
-
+# ============================================================
+# Visualizing the important characteristics of a dataset
+# ============================================================
 
 
-
-
+#!uv add mlxtend
+#!pip install mlxtend
 scatterplotmatrix(df.values, figsize=(12, 10), 
                   names=df.columns, alpha=0.5)
+
+
 plt.tight_layout()
-#plt.savefig('figures/09_04.png', dpi=300)
+# plt.savefig('figures/09_04.png', dpi=300)
 plt.show()
-
-
-
-
 
 
 cm = np.corrcoef(df.values.T)
 hm = heatmap(cm, row_names=df.columns, column_names=df.columns)
 
 plt.tight_layout()
-#plt.savefig('figures/09_05.png', dpi=300)
+# plt.savefig('figures/09_05.png', dpi=300)
 plt.show()
 
 
-
-# # Implementing an ordinary least squares linear regression model
-
-# ...
-
-# ## Solving regression for regression parameters with gradient descent
-
+# ============================================================
+# Solving regression for regression parameters with gradient descent
+# ============================================================
 
 
 class LinearRegressionGD:
@@ -237,38 +120,22 @@ class LinearRegressionGD:
         return self.net_input(X)
 
 
-
-
 X = df[['Gr Liv Area']].values
 y = df['SalePrice'].values
-
-
-
-
 
 
 sc_x = StandardScaler()
 sc_y = StandardScaler()
 X_std = sc_x.fit_transform(X)
 y_std = sc_y.fit_transform(y[:, np.newaxis]).flatten()
-
-
-
-
 lr = LinearRegressionGD(eta=0.1)
 lr.fit(X_std, y_std)
-
-
-
-
 plt.plot(range(1, lr.n_iter+1), lr.losses_)
 plt.ylabel('MSE')
 plt.xlabel('Epoch')
 plt.tight_layout()
-#plt.savefig('figures/09_06.png', dpi=300)
+# plt.savefig('figures/09_06.png', dpi=300)
 plt.show()
-
-
 
 
 def lin_regplot(X, y, model):
@@ -277,37 +144,23 @@ def lin_regplot(X, y, model):
     return 
 
 
-
-
 lin_regplot(X_std, y_std, lr)
 plt.xlabel('Living area above ground (standardized)')
 plt.ylabel('Sale price (standardized)')
 
-#plt.savefig('figures/09_07.png', dpi=300)
+# plt.savefig('figures/09_07.png', dpi=300)
 plt.show()
-
-
-
-
 feature_std = sc_x.transform(np.array([[2500]]))
 target_std = lr.predict(feature_std)
 target_reverted = sc_y.inverse_transform(target_std.reshape(-1, 1))
 print(f'Sale price: ${target_reverted.flatten()[0]:.2f}')
-
-
-
-
 print(f'Slope: {lr.w_[0]:.3f}')
 print(f'Intercept: {lr.b_[0]:.3f}')
 
 
-
-# ## Estimating the coefficient of a regression model via scikit-learn
-
-
-
-
-
+# ============================================================
+# Estimating the coefficient of a regression model via scikit-learn
+# ============================================================
 
 
 slr = LinearRegression()
@@ -315,23 +168,13 @@ slr.fit(X, y)
 y_pred = slr.predict(X)
 print(f'Slope: {slr.coef_[0]:.3f}')
 print(f'Intercept: {slr.intercept_:.3f}')
-
-
-
-
 lin_regplot(X, y, slr)
 plt.xlabel('Living area above ground in square feet')
 plt.ylabel('Sale price in U.S. dollars')
 
 plt.tight_layout()
-#plt.savefig('figures/09_08.png', dpi=300)
+# plt.savefig('figures/09_08.png', dpi=300)
 plt.show()
-
-
-# **Normal Equations** alternative:
-
-
-
 # adding a column vector of "ones"
 Xb = np.hstack((np.ones((X.shape[0], 1)), X))
 w = np.zeros(X.shape[1])
@@ -342,11 +185,9 @@ print(f'Slope: {w[1]:.3f}')
 print(f'Intercept: {w[0]:.3f}')
 
 
-
-# # Fitting a robust regression model using RANSAC
-
-
-
+# ============================================================
+# Fitting a robust regression model using RANSAC
+# ============================================================
 
 
 ransac = RANSACRegressor(LinearRegression(), 
@@ -367,35 +208,29 @@ line_y_ransac = ransac.predict(line_X[:, np.newaxis])
 plt.scatter(X[inlier_mask], y[inlier_mask],
             c='steelblue', edgecolor='white', 
             marker='o', label='Inliers')
+
+
 plt.scatter(X[outlier_mask], y[outlier_mask],
             c='limegreen', edgecolor='white', 
             marker='s', label='Outliers')
+
+
 plt.plot(line_X, line_y_ransac, color='black', lw=2)   
 plt.xlabel('Living area above ground in square feet')
 plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_09.png', dpi=300)
+# plt.savefig('figures/09_09.png', dpi=300)
 plt.show()
-
-
-
-
 print(f'Slope: {ransac.estimator_.coef_[0]:.3f}')
 print(f'Intercept: {ransac.estimator_.intercept_:.3f}')
 
 
-
-
-def mean_absolute_deviation(data):
-    return np.mean(np.abs(data - np.mean(data)))
+def median_absolute_deviation(data):
+    return np.median(np.abs(data - np.median(data)))
     
-mean_absolute_deviation(y)
-
-
-
-
+median_absolute_deviation(y)
 ransac = RANSACRegressor(LinearRegression(), 
                          max_trials=100, # default
                          min_samples=0.95, 
@@ -413,30 +248,28 @@ line_y_ransac = ransac.predict(line_X[:, np.newaxis])
 plt.scatter(X[inlier_mask], y[inlier_mask],
             c='steelblue', edgecolor='white', 
             marker='o', label='Inliers')
+
+
 plt.scatter(X[outlier_mask], y[outlier_mask],
             c='limegreen', edgecolor='white', 
             marker='s', label='Outliers')
+
+
 plt.plot(line_X, line_y_ransac, color='black', lw=2)   
 plt.xlabel('Living area above ground in square feet')
 plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_10.png', dpi=300)
+# plt.savefig('figures/09_10.png', dpi=300)
 plt.show()
-
-
-
-
 print(f'Slope: {ransac.estimator_.coef_[0]:.3f}')
 print(f'Intercept: {ransac.estimator_.intercept_:.3f}')
 
 
-
-# # Evaluating the performance of linear regression models
-
-
-
+# ============================================================
+# Evaluating the performance of linear regression models
+# ============================================================
 
 
 target = 'SalePrice'
@@ -449,17 +282,11 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.3, random_state=123)
 
 
-
-
 slr = LinearRegression()
 
 slr.fit(X_train, y_train)
 y_train_pred = slr.predict(X_train)
 y_test_pred = slr.predict(X_test)
-
-
-
-
 x_max = np.max([np.max(y_train_pred), np.max(y_test_pred)])
 x_min = np.min([np.min(y_train_pred), np.min(y_test_pred)])
 
@@ -468,9 +295,13 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7, 3), sharey=True)
 ax1.scatter(y_test_pred, y_test_pred - y_test,
             c='limegreen', marker='s', edgecolor='white',
             label='Test data')
+
+
 ax2.scatter(y_train_pred, y_train_pred - y_train,
             c='steelblue', marker='o', edgecolor='white',
             label='Training data')
+
+
 ax1.set_ylabel('Residuals')
 
 for ax in (ax1, ax2):
@@ -480,12 +311,8 @@ for ax in (ax1, ax2):
 
 plt.tight_layout()
 
-#plt.savefig('figures/09_11.png', dpi=300)
+# plt.savefig('figures/09_11.png', dpi=300)
 plt.show()
-
-
-
-
 
 
 mse_train = mean_squared_error(y_train, y_train_pred)
@@ -494,18 +321,10 @@ print(f'MSE train: {mse_train:.2f}')
 print(f'MSE test: {mse_test:.2f}')
 
 
-
-
-
-
 mae_train = mean_absolute_error(y_train, y_train_pred)
 mae_test = mean_absolute_error(y_test, y_test_pred)
 print(f'MAE train: {mae_train:.2f}')
 print(f'MAE test: {mae_test:.2f}')
-
-
-
-
 
 
 r2_train = r2_score(y_train, y_train_pred)
@@ -514,22 +333,20 @@ print(f'R^2 train: {r2_train:.2f}')
 print(f'R^2 test: {r2_test:.2f}')
 
 
-
-# # Using regularized methods for regression
-
-
-
+# ============================================================
+# Using regularized methods for regression
+# ============================================================
 
 
-lasso = Lasso(alpha=1.0)
-lasso.fit(X_train, y_train)
-y_train_pred = lasso.predict(X_train)
-y_test_pred = lasso.predict(X_test)
+scaler = StandardScaler()
+X_train_std = scaler.fit_transform(X_train)
+X_test_std = scaler.transform(X_test)
+
+lasso = Lasso(alpha=1.0, max_iter=10000)
+lasso.fit(X_train_std, y_train)
+y_train_pred = lasso.predict(X_train_std)
+y_test_pred = lasso.predict(X_test_std)
 print(lasso.coef_)
-
-
-
-
 train_mse = mean_squared_error(y_train, y_train_pred)
 test_mse = mean_squared_error(y_test, y_test_pred)
 print(f'MSE train: {train_mse:.3f}, test: {test_mse:.3f}')
@@ -539,36 +356,18 @@ test_r2 = r2_score(y_test, y_test_pred)
 print(f'R^2 train: {train_r2:.3f}, {test_r2:.3f}')
 
 
-# Ridge regression:
-
-
-
-
-
 ridge = Ridge(alpha=1.0)
-
-
-# LASSO regression:
-
-
-
 
 
 lasso = Lasso(alpha=1.0)
 
 
-# Elastic Net regression:
-
-
-
-
-
 elanet = ElasticNet(alpha=1.0, l1_ratio=0.5)
 
 
-
-# # Turning a linear regression model into a curve - polynomial regression
-
+# ============================================================
+# Turning a linear regression model into a curve - polynomial regression
+# ============================================================
 
 
 X = np.array([258.0, 270.0, 294.0, 
@@ -582,18 +381,10 @@ y = np.array([236.4, 234.4, 252.8,
               390.8])
 
 
-
-
-
-
 lr = LinearRegression()
 pr = LinearRegression()
 quadratic = PolynomialFeatures(degree=2)
 X_quad = quadratic.fit_transform(X)
-
-
-
-
 # fit linear features
 lr.fit(X, y)
 X_fit = np.arange(250, 600, 10)[:, np.newaxis]
@@ -612,18 +403,10 @@ plt.ylabel('Predicted or known target values')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_12.png', dpi=300)
+# plt.savefig('figures/09_12.png', dpi=300)
 plt.show()
-
-
-
-
 y_lin_pred = lr.predict(X)
 y_quad_pred = pr.predict(X_quad)
-
-
-
-
 mse_lin = mean_squared_error(y, y_lin_pred)
 mse_quad = mean_squared_error(y, y_quad_pred)
 print(f'Training MSE linear: {mse_lin:.3f}'
@@ -636,9 +419,9 @@ print(f'Training R^2 linear: {r2_lin:.3f}'
       f', quadratic: {r2_quad:.3f}')
 
 
-
-# ## Modeling nonlinear relationships in the Ames Housing dataset
-
+# ============================================================
+# Modeling nonlinear relationships in the Ames Housing dataset
+# ============================================================
 
 
 X = df[['Gr Liv Area']].values
@@ -675,21 +458,21 @@ cubic_r2 = r2_score(y, regr.predict(X_cubic))
 # plot results
 plt.scatter(X, y, label='Training points', color='lightgray')
 
-plt.plot(X_fit, y_lin_fit, 
+plt.plot(X_fit, y_lin_fit,
          label=f'Linear (d=1), $R^2$={linear_r2:.2f}',
-         color='blue', 
-         lw=2, 
+         color='blue',
+         lw=2,
          linestyle=':')
 
-plt.plot(X_fit, y_quad_fit, 
+plt.plot(X_fit, y_quad_fit,
          label=f'Quadratic (d=2), $R^2$={quadratic_r2:.2f}',
-         color='red', 
+         color='red',
          lw=2,
          linestyle='-')
 
-plt.plot(X_fit, y_cubic_fit, 
+plt.plot(X_fit, y_cubic_fit,
          label=f'Cubic (d=3), $R^2$={cubic_r2:.2f}',
-         color='green', 
+         color='green',
          lw=2,
          linestyle='--')
 
@@ -699,12 +482,8 @@ plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-plt.savefig('figures/09_13.png', dpi=300)
+# plt.savefig('figures/09_13.png', dpi=300)
 plt.show()
-
-
-
-
 X = df[['Overall Qual']].values
 y = df['SalePrice'].values
 
@@ -736,21 +515,21 @@ cubic_r2 = r2_score(y, regr.predict(X_cubic))
 # plot results
 plt.scatter(X, y, label='Training points', color='lightgray')
 
-plt.plot(X_fit, y_lin_fit, 
+plt.plot(X_fit, y_lin_fit,
          label=f'Linear (d=1), $R^2$={linear_r2:.2f}',
-         color='blue', 
-         lw=2, 
+         color='blue',
+         lw=2,
          linestyle=':')
 
-plt.plot(X_fit, y_quad_fit, 
+plt.plot(X_fit, y_quad_fit,
          label=f'Quadratic (d=2), $R^2$={quadratic_r2:.2f}',
-         color='red', 
+         color='red',
          lw=2,
          linestyle='-')
 
-plt.plot(X_fit, y_cubic_fit, 
+plt.plot(X_fit, y_cubic_fit,
          label=f'Cubic (d=3), $R^2$={cubic_r2:.2f}',
-         color='green', 
+         color='green',
          lw=2,
          linestyle='--')
 
@@ -760,19 +539,13 @@ plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_14.png', dpi=300)
+# plt.savefig('figures/09_14.png', dpi=300)
 plt.show()
 
 
-
-# # Dealing with nonlinear relationships using random forests
-
-# ...
-
-# ## Decision tree regression
-
-
-
+# ============================================================
+# Decision tree regression
+# ============================================================
 
 
 X = df[['Gr Liv Area']].values
@@ -789,19 +562,15 @@ plt.xlabel('Living area above ground in square feet')
 plt.ylabel('Sale price in U.S. dollars')
 
 plt.tight_layout()
-#plt.savefig('figures/09_15.png', dpi=300)
+# plt.savefig('figures/09_15.png', dpi=300)
 plt.show()
-
-
-
-
 tree_r2 = r2_score(y, tree.predict(X))
 tree_r2
 
 
-
-# ## Random forest regression
-
+# ============================================================
+# Random forest regression
+# ============================================================
 
 
 target = 'SalePrice'
@@ -814,14 +583,12 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.3, random_state=123)
 
 
-
-
-
-
 forest = RandomForestRegressor(n_estimators=1000, 
                                criterion='squared_error', 
                                random_state=1, 
                                n_jobs=-1)
+
+
 forest.fit(X_train, y_train)
 y_train_pred = forest.predict(X_train)
 y_test_pred = forest.predict(X_test)
@@ -837,10 +604,6 @@ r2_train = r2_score(y_train, y_train_pred)
 r2_test =r2_score(y_test, y_test_pred)
 print(f'R^2 train: {r2_train:.2f}')
 print(f'R^2 test: {r2_test:.2f}')
-
-
-
-
 x_max = np.max([np.max(y_train_pred), np.max(y_test_pred)])
 x_min = np.min([np.min(y_train_pred), np.min(y_test_pred)])
 
@@ -849,9 +612,13 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7, 3), sharey=True)
 ax1.scatter(y_test_pred, y_test_pred - y_test,
             c='limegreen', marker='s', edgecolor='white',
             label='Test data')
+
+
 ax2.scatter(y_train_pred, y_train_pred - y_train,
             c='steelblue', marker='o', edgecolor='white',
             label='Training data')
+
+
 ax1.set_ylabel('Residuals')
 
 for ax in (ax1, ax2):
@@ -861,24 +628,5 @@ for ax in (ax1, ax2):
 
 plt.tight_layout()
 
-#plt.savefig('figures/09_16.png', dpi=300)
+# plt.savefig('figures/09_16.png', dpi=300)
 plt.show()
-
-
-
-# # Summary
-
-# ...
-
-# ---
-# 
-# Readers may ignore the next cell.
-
-
-
-
-
-
-
-
-

@@ -8,100 +8,26 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 import numpy as np
 
-# # Machine Learning with PyTorch and Scikit-Learn  
-# # -- Code Examples
 
-# ## Package version checks
-
-# Add folder to path in order to load from the check_packages.py script:
-
+# ============================================================
+# Package version checks
+# ============================================================
 
 
 sys.path.insert(0, '..')
 
 
-# Check recommended package versions:
-
-
-
-
-
 d = {
-    'numpy': '1.21.2',
-    'matplotlib': '3.4.3',
-    'sklearn': '1.0',
+    'numpy': '2.4.6',
+    'matplotlib': '3.10.8',
+    'sklearn': '1.8.0',
 }
 check_packages(d)
 
 
-# # Chapter 11 - Implementing a Multi-layer Artificial Neural Network from Scratch
-# 
-
-# ### Overview
-
-# - [Modeling complex functions with artificial neural networks](#Modeling-complex-functions-with-artificial-neural-networks)
-#   - [Single-layer neural network recap](#Single-layer-neural-network-recap)
-#   - [Introducing the multi-layer neural network architecture](#Introducing-the-multi-layer-neural-network-architecture)
-#   - [Activating a neural network via forward propagation](#Activating-a-neural-network-via-forward-propagation)
-# - [Classifying handwritten digits](#Classifying-handwritten-digits)
-#   - [Obtaining the MNIST dataset](#Obtaining-the-MNIST-dataset)
-#   - [Implementing a multi-layer perceptron](#Implementing-a-multi-layer-perceptron)
-#   - [Coding the neural network training loop](#Coding-the-neural-network-training-loop)
-#   - [Evaluating the neural network performance](#Evaluating-the-neural-network-performance)
-# - [Training an artificial neural network](#Training-an-artificial-neural-network)
-#   - [Computing the loss function](#Computing-the-loss-function)
-#   - [Developing your intuition for backpropagation](#Developing-your-intuition-for-backpropagation)
-#   - [Training neural networks via backpropagation](#Training-neural-networks-via-backpropagation)
-# - [Convergence in neural networks](#Convergence-in-neural-networks)
-# - [Summary](#Summary)
-
-
-
-
-
-
-# # Modeling complex functions with artificial neural networks
-
-# ...
-
-# ## Single-layer neural network recap
-
-
-
-
-
-
-# ## Introducing the multi-layer neural network architecture
-
-
-
-
-
-
-
-
-
-
-# ## Activating a neural network via forward propagation
-
-
-# # Classifying handwritten digits
-
-# ...
-
-# ## Obtaining and preparing the MNIST dataset
-
-# The MNIST dataset is publicly available at http://yann.lecun.com/exdb/mnist/ and consists of the following four parts:
-# 
-# - Training set images: train-images-idx3-ubyte.gz (9.9 MB, 47 MB unzipped, 60,000 examples)
-# - Training set labels: train-labels-idx1-ubyte.gz (29 KB, 60 KB unzipped, 60,000 labels)
-# - Test set images: t10k-images-idx3-ubyte.gz (1.6 MB, 7.8 MB, 10,000 examples)
-# - Test set labels: t10k-labels-idx1-ubyte.gz (5 KB, 10 KB unzipped, 10,000 labels)
-# 
-# 
-
-
-
+# ============================================================
+# Obtaining and preparing the MNIST dataset
+# ============================================================
 
 
 X, y = fetch_openml('mnist_784', version=1, return_X_y=True)
@@ -110,19 +36,7 @@ y = y.astype(int).values
 
 print(X.shape)
 print(y.shape)
-
-
-# Normalize to [-1, 1] range:
-
-
-
 X = ((X / 255.) - .5) * 2
-
-
-# Visualize the first digit of each class:
-
-
-
 
 fig, ax = plt.subplots(nrows=2, ncols=5, sharex=True, sharey=True)
 ax = ax.flatten()
@@ -133,14 +47,8 @@ for i in range(10):
 ax[0].set_xticks([])
 ax[0].set_yticks([])
 plt.tight_layout()
-#plt.savefig('figures/11_4.png', dpi=300)
+# plt.savefig('figures/11_4.png', dpi=300)
 plt.show()
-
-
-# Visualize 25 different versions of "7":
-
-
-
 fig, ax = plt.subplots(nrows=5, ncols=5, sharex=True, sharey=True)
 ax = ax.flatten()
 for i in range(25):
@@ -154,12 +62,6 @@ plt.tight_layout()
 plt.show()
 
 
-# Split into training, validation, and test set:
-
-
-
-
-
 X_temp, X_test, y_temp, y_test = train_test_split(
     X, y, test_size=10000, random_state=123, stratify=y)
 
@@ -171,18 +73,15 @@ X_train, X_valid, y_train, y_valid = train_test_split(
 del X_temp, y_temp, X, y
 
 
-
-# ## Implementing a multi-layer perceptron
-
-
-
-
-
+# ============================================================
+# Implementing a multi-layer perceptron
+# ============================================================
 
 
 ##########################
 ### MODEL
 ##########################
+
 
 def sigmoid(z):                                        
     return 1. / (1. + np.exp(-z))
@@ -199,7 +98,10 @@ def int_to_onehot(y, num_labels):
 
 class NeuralNetMLP:
 
-    def __init__(self, num_features, num_hidden, num_classes, random_seed=123):
+    def __init__(
+        self, num_features, num_hidden, num_classes,
+        random_seed=123
+    ):
         super().__init__()
         
         self.num_classes = num_classes
@@ -242,7 +144,7 @@ class NeuralNetMLP:
         # Part 1: dLoss/dOutWeights
         ## = dLoss/dOutAct * dOutAct/dOutNet * dOutNet/dOutWeight
         ## where DeltaOut = dLoss/dOutAct * dOutAct/dOutNet
-        ## for convenient re-use
+        ## for convenient reuse
         
         # input/output dim: [n_examples, n_classes]
         d_loss__d_a_out = 2.*(a_out - y_onehot) / y.shape[0]
@@ -251,7 +153,8 @@ class NeuralNetMLP:
         d_a_out__d_z_out = a_out * (1. - a_out) # sigmoid derivative
 
         # output dim: [n_examples, n_classes]
-        delta_out = d_loss__d_a_out * d_a_out__d_z_out # "delta (rule) placeholder"
+        # delta rule placeholder
+        delta_out = d_loss__d_a_out * d_a_out__d_z_out
 
         # gradient for output weights
         
@@ -266,7 +169,8 @@ class NeuralNetMLP:
 
         #################################        
         # Part 2: dLoss/dHiddenWeights
-        ## = DeltaOut * dOutNet/dHiddenAct * dHiddenAct/dHiddenNet * dHiddenNet/dWeight
+        ## = DeltaOut * dOutNet/dHiddenAct
+        ##   * dHiddenAct/dHiddenNet * dHiddenNet/dWeight
         
         # [n_classes, n_hidden]
         d_z_out__a_h = self.weight_out
@@ -281,13 +185,14 @@ class NeuralNetMLP:
         d_z_h__d_w_h = x
         
         # output dim: [n_hidden, n_features]
-        d_loss__d_w_h = np.dot((d_loss__a_h * d_a_h__d_z_h).T, d_z_h__d_w_h)
+        d_loss__d_w_h = np.dot(
+            (d_loss__a_h * d_a_h__d_z_h).T,
+            d_z_h__d_w_h
+        )
         d_loss__d_b_h = np.sum((d_loss__a_h * d_a_h__d_z_h), axis=0)
 
         return (d_loss__dw_out, d_loss__db_out, 
                 d_loss__d_w_h, d_loss__d_b_h)
-
-
 
 
 model = NeuralNetMLP(num_features=28*28,
@@ -295,11 +200,9 @@ model = NeuralNetMLP(num_features=28*28,
                      num_classes=10)
 
 
-# ## Coding the neural network training loop
-
-# Defining data loaders:
-
-
+# ============================================================
+# Coding the neural network training loop
+# ============================================================
 
 
 num_epochs = 50
@@ -334,10 +237,6 @@ print(X_train_mini.shape)
 print(y_train_mini.shape)
 
 
-# Defining a function to compute the loss and accuracy
-
-
-
 def mse_loss(targets, probas, num_labels=10):
     onehot_targets = int_to_onehot(targets, num_labels=num_labels)
     return np.mean((onehot_targets - probas)**2)
@@ -355,8 +254,6 @@ acc = accuracy(y_valid, predicted_labels)
 
 print(f'Initial validation MSE: {mse:.1f}')
 print(f'Initial validation accuracy: {acc*100:.1f}%')
-
-
 
 
 def compute_mse_and_acc(nnet, X, y, num_labels=10, minibatch_size=100):
@@ -380,13 +277,9 @@ def compute_mse_and_acc(nnet, X, y, num_labels=10, minibatch_size=100):
     return mse, acc
 
 
-
-
 mse, acc = compute_mse_and_acc(model, X_valid, y_valid)
 print(f'Initial valid MSE: {mse:.1f}')
 print(f'Initial valid accuracy: {acc*100:.1f}%')
-
-
 
 
 def train(model, X_train, y_train, X_valid, y_valid, num_epochs,
@@ -408,7 +301,12 @@ def train(model, X_train, y_train, X_valid, y_valid, num_epochs,
             a_h, a_out = model.forward(X_train_mini)
 
             #### Compute gradients ####
-            d_loss__d_w_out, d_loss__d_b_out, d_loss__d_w_h, d_loss__d_b_h =                 model.backward(X_train_mini, a_h, a_out, y_train_mini)
+            (
+                d_loss__d_w_out, d_loss__d_b_out,
+                d_loss__d_w_h, d_loss__d_b_h
+            ) = model.backward(
+                X_train_mini, a_h, a_out, y_train_mini
+            )
 
             #### Update weights ####
             model.weight_h -= learning_rate * d_loss__d_w_h
@@ -431,8 +329,6 @@ def train(model, X_train, y_train, X_valid, y_valid, num_epochs,
     return epoch_loss, epoch_train_acc, epoch_valid_acc
 
 
-
-
 np.random.seed(123) # for the training set shuffling
 
 epoch_loss, epoch_train_acc, epoch_valid_acc = train(
@@ -440,40 +336,31 @@ epoch_loss, epoch_train_acc, epoch_valid_acc = train(
     num_epochs=50, learning_rate=0.1)
 
 
-# ## Evaluating the neural network performance
-
+# ============================================================
+# Evaluating the neural network performance
+# ============================================================
 
 
 plt.plot(range(len(epoch_loss)), epoch_loss)
 plt.ylabel('Mean squared error')
 plt.xlabel('Epoch')
-#plt.savefig('figures/11_07.png', dpi=300)
+# plt.savefig('figures/11_07.png', dpi=300)
 plt.show()
-
-
-
-
 plt.plot(range(len(epoch_train_acc)), epoch_train_acc,
          label='Training')
+
+
 plt.plot(range(len(epoch_valid_acc)), epoch_valid_acc,
          label='Validation')
+
+
 plt.ylabel('Accuracy')
 plt.xlabel('Epochs')
 plt.legend(loc='lower right')
-#plt.savefig('figures/11_08.png', dpi=300)
+# plt.savefig('figures/11_08.png', dpi=300)
 plt.show()
-
-
-
-
 test_mse, test_acc = compute_mse_and_acc(model, X_test, y_test)
 print(f'Test accuracy: {test_acc*100:.2f}%')
-
-
-# Plot failure cases:
-
-
-
 X_test_subset = X_test[:1000, :]
 y_test_subset = y_test[:1000]
 
@@ -483,12 +370,10 @@ test_pred = np.argmax(probas, axis=1)
 misclassified_images = X_test_subset[y_test_subset != test_pred][:25]
 misclassified_labels = test_pred[y_test_subset != test_pred][:25]
 correct_labels = y_test_subset[y_test_subset != test_pred][:25]
-
-
-
-
 fig, ax = plt.subplots(nrows=5, ncols=5, 
                        sharex=True, sharey=True, figsize=(8, 8))
+
+
 ax = ax.flatten()
 for i in range(25):
     img = misclassified_images[i].reshape(28, 28)
@@ -500,58 +385,5 @@ for i in range(25):
 ax[0].set_xticks([])
 ax[0].set_yticks([])
 plt.tight_layout()
-#plt.savefig('figures/11_09.png', dpi=300)
+# plt.savefig('figures/11_09.png', dpi=300)
 plt.show()
-
-
-
-# # Training an artificial neural network
-
-# ...
-
-# ## Computing the loss function
-
-
-
-
-
-
-# ## Developing your intuition for backpropagation
-
-# ...
-
-# ## Training neural networks via backpropagation
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# # Convergence in neural networks
-
-
-
-
-
-
-# ...
-
-# # Summary
-
-# ...
-
-# ---
-# 
-# Readers may ignore the next cell.
-
-
-
-
