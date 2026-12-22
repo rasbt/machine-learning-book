@@ -133,7 +133,6 @@ for i in range(10):
 ax[0].set_xticks([])
 ax[0].set_yticks([])
 plt.tight_layout()
-#plt.savefig('figures/11_4.png', dpi=300)
 plt.show()
 
 
@@ -150,7 +149,6 @@ for i in range(25):
 ax[0].set_xticks([])
 ax[0].set_yticks([])
 plt.tight_layout()
-# plt.savefig('figures/11_5.png', dpi=300)
 plt.show()
 
 
@@ -447,7 +445,6 @@ epoch_loss, epoch_train_acc, epoch_valid_acc = train(
 plt.plot(range(len(epoch_loss)), epoch_loss)
 plt.ylabel('Mean squared error')
 plt.xlabel('Epoch')
-#plt.savefig('figures/11_07.png', dpi=300)
 plt.show()
 
 
@@ -460,7 +457,6 @@ plt.plot(range(len(epoch_valid_acc)), epoch_valid_acc,
 plt.ylabel('Accuracy')
 plt.xlabel('Epochs')
 plt.legend(loc='lower right')
-#plt.savefig('figures/11_08.png', dpi=300)
 plt.show()
 
 
@@ -500,7 +496,6 @@ for i in range(25):
 ax[0].set_xticks([])
 ax[0].set_yticks([])
 plt.tight_layout()
-#plt.savefig('figures/11_09.png', dpi=300)
 plt.show()
 
 

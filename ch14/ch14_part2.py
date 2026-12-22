@@ -144,7 +144,6 @@ img_center_crop = transforms.functional.center_crop(img, [0.7*218, 0.7*178])
 img_resized = transforms.functional.resize(img_center_crop, size=(218, 178))
 ax.imshow(img_resized)
  
-# plt.savefig('figures/14_14.png', dpi=300)
 plt.show()
 
 
@@ -183,7 +182,6 @@ for i, (img, attr) in enumerate(celeba_train_dataset):
     if i == 2:
         break
         
-# plt.savefig('figures/14_15.png', dpi=300)
 plt.show()
 
 
@@ -237,7 +235,6 @@ for j in range(num_epochs):
     ax.imshow(img.permute(1, 2, 0))
       
     
-#plt.savefig('figures/14_16.png', dpi=300)
 plt.show()
 
 
@@ -413,7 +410,6 @@ ax.legend(fontsize=15)
 ax.set_xlabel('Epoch', size=15)
 ax.set_ylabel('Accuracy', size=15)
 
-#plt.savefig('figures/14_17.png', dpi=300)
 plt.show()
 
 
@@ -456,7 +452,6 @@ for j in range(10, 20):
         verticalalignment='center', 
         transform=ax.transAxes)
     
-#plt.savefig('figures/figures-14_18.png', dpi=300)
 plt.show()
 
 

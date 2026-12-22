@@ -321,7 +321,6 @@ for i,e in enumerate(selected_epochs):
         image = epoch_samples[e-1][j]
         ax.imshow(image, cmap='gray_r')
     
-# plt.savefig('figures/ch17-dcgan-samples.pdf')
 plt.show()
 
 
@@ -504,7 +503,6 @@ for i,e in enumerate(selected_epochs):
         image = epoch_samples_wgan[e-1][j]
         ax.imshow(image, cmap='gray_r')
     
-# plt.savefig('figures/ch17-wgan-gp-samples.pdf')
 plt.show()
 
 

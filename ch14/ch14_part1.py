@@ -448,7 +448,6 @@ ax.legend(fontsize=15)
 ax.set_xlabel('Epoch', size=15)
 ax.set_ylabel('Accuracy', size=15)
 
-#plt.savefig('figures/14_13.png')
 plt.show()
 
 
@@ -478,7 +477,6 @@ for i in range(12):
             transform=ax.transAxes)
     
     
-plt.savefig('figures/14_14.png')
 plt.show()
 
 

@@ -521,9 +521,6 @@ ax.legend(loc='upper center',
           bbox_to_anchor=(1.38, 1.03),
           ncol=1, fancybox=True)
 
-#plt.savefig('figures/04_08.png', dpi=300, 
-#            bbox_inches='tight', pad_inches=0.2)
-
 plt.show()
 
 
@@ -603,7 +600,6 @@ plt.ylabel('Accuracy')
 plt.xlabel('Number of features')
 plt.grid()
 plt.tight_layout()
-# plt.savefig('figures/04_09.png', dpi=300)
 plt.show()
 
 
@@ -657,7 +653,6 @@ plt.xticks(range(X_train.shape[1]),
            feat_labels[indices], rotation=90)
 plt.xlim([-1, X_train.shape[1]])
 plt.tight_layout()
-# plt.savefig('figures/04_10.png', dpi=300)
 plt.show()
 
 

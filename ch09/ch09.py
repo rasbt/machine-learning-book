@@ -184,7 +184,6 @@ df.isnull().sum()
 scatterplotmatrix(df.values, figsize=(12, 10), 
                   names=df.columns, alpha=0.5)
 plt.tight_layout()
-#plt.savefig('figures/09_04.png', dpi=300)
 plt.show()
 
 
@@ -196,7 +195,6 @@ cm = np.corrcoef(df.values.T)
 hm = heatmap(cm, row_names=df.columns, column_names=df.columns)
 
 plt.tight_layout()
-#plt.savefig('figures/09_05.png', dpi=300)
 plt.show()
 
 
@@ -265,7 +263,6 @@ plt.plot(range(1, lr.n_iter+1), lr.losses_)
 plt.ylabel('MSE')
 plt.xlabel('Epoch')
 plt.tight_layout()
-#plt.savefig('figures/09_06.png', dpi=300)
 plt.show()
 
 
@@ -283,7 +280,6 @@ lin_regplot(X_std, y_std, lr)
 plt.xlabel('Living area above ground (standardized)')
 plt.ylabel('Sale price (standardized)')
 
-#plt.savefig('figures/09_07.png', dpi=300)
 plt.show()
 
 
@@ -324,7 +320,6 @@ plt.xlabel('Living area above ground in square feet')
 plt.ylabel('Sale price in U.S. dollars')
 
 plt.tight_layout()
-#plt.savefig('figures/09_08.png', dpi=300)
 plt.show()
 
 
@@ -376,7 +371,6 @@ plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_09.png', dpi=300)
 plt.show()
 
 
@@ -422,7 +416,6 @@ plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_10.png', dpi=300)
 plt.show()
 
 
@@ -480,7 +473,6 @@ for ax in (ax1, ax2):
 
 plt.tight_layout()
 
-#plt.savefig('figures/09_11.png', dpi=300)
 plt.show()
 
 
@@ -612,7 +604,6 @@ plt.ylabel('Predicted or known target values')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_12.png', dpi=300)
 plt.show()
 
 
@@ -699,7 +690,6 @@ plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-plt.savefig('figures/09_13.png', dpi=300)
 plt.show()
 
 
@@ -760,7 +750,6 @@ plt.ylabel('Sale price in U.S. dollars')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/09_14.png', dpi=300)
 plt.show()
 
 
@@ -789,7 +778,6 @@ plt.xlabel('Living area above ground in square feet')
 plt.ylabel('Sale price in U.S. dollars')
 
 plt.tight_layout()
-#plt.savefig('figures/09_15.png', dpi=300)
 plt.show()
 
 
@@ -861,7 +849,6 @@ for ax in (ax1, ax2):
 
 plt.tight_layout()
 
-#plt.savefig('figures/09_16.png', dpi=300)
 plt.show()
 
 

@@ -443,7 +443,6 @@ plt.legend(fontsize=20)
 ax.set_xlabel('Iteration', size=15)
 ax.set_ylabel('Discriminator output', size=15)
 
-#plt.savefig('figures/ch17-gan-learning-curve.pdf')
 plt.show()
 
 
@@ -467,7 +466,6 @@ for i,e in enumerate(selected_epochs):
         image = epoch_samples[e-1][j]
         ax.imshow(image, cmap='gray_r')
     
-#plt.savefig('figures/ch17-vanila-gan-samples.pdf')
 plt.show()
 
 

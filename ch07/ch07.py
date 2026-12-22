@@ -143,7 +143,6 @@ plt.xlabel('Base error')
 plt.ylabel('Base/Ensemble error')
 plt.legend(loc='upper left')
 plt.grid(alpha=0.5)
-#plt.savefig('figures/07_03.png', dpi=300)
 plt.show()
 
 
@@ -421,7 +420,6 @@ plt.xlabel('False positive rate (FPR)')
 plt.ylabel('True positive rate (TPR)')
 
 
-#plt.savefig('figures/07_04', dpi=300)
 plt.show()
 
 
@@ -481,7 +479,6 @@ plt.text(-12.5, 4.5,
          ha='center', va='center', 
          fontsize=12, rotation=90)
 
-#plt.savefig('figures/07_05', dpi=300)
 plt.show()
 
 
@@ -690,7 +687,6 @@ plt.text(0, -0.2,
          fontsize=12,
          transform=axarr[1].transAxes)
 
-#plt.savefig('figures/07_08.png', dpi=300, bbox_inches='tight')
 plt.show()
 
 
@@ -829,7 +825,6 @@ plt.text(0, -0.2,
          fontsize=12,
          transform=axarr[1].transAxes)
 
-# plt.savefig('figures/07_11.png', dpi=300, bbox_inches='tight')
 plt.show()
 
 

@@ -215,7 +215,6 @@ plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/03_01.png', dpi=300)
 plt.show()
 
 
@@ -248,7 +247,6 @@ ax = plt.gca()
 ax.yaxis.grid(True)
 
 plt.tight_layout()
-#plt.savefig('figures/03_02.png', dpi=300)
 plt.show()
 
 
@@ -287,7 +285,6 @@ plt.xlabel('$\sigma(z)$')
 plt.ylabel('L(w, b)')
 plt.legend(loc='best')
 plt.tight_layout()
-#plt.savefig('figures/03_04.png', dpi=300)
 plt.show()
 
 
@@ -385,7 +382,6 @@ plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-#plt.savefig('figures/03_05.png', dpi=300)
 plt.show()
 
 
@@ -403,7 +399,6 @@ plt.xlabel('Petal length [standardized]')
 plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_06.png', dpi=300)
 plt.show()
 
 
@@ -458,7 +453,6 @@ plt.ylabel('Weight coefficient')
 plt.xlabel('C')
 plt.legend(loc='upper left')
 plt.xscale('log')
-#plt.savefig('figures/03_08.png', dpi=300)
 plt.show()
 
 
@@ -493,7 +487,6 @@ plt.xlabel('Petal length [standardized]')
 plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_11.png', dpi=300)
 plt.show()
 
 
@@ -537,7 +530,6 @@ plt.ylabel('Feature 2')
 
 plt.legend(loc='best')
 plt.tight_layout()
-#plt.savefig('figures/03_12.png', dpi=300)
 plt.show()
 
 
@@ -557,7 +549,6 @@ plot_decision_regions(X_xor, y_xor,
 
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_14.png', dpi=300)
 plt.show()
 
 
@@ -573,7 +564,6 @@ plt.xlabel('Petal length [standardized]')
 plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_15.png', dpi=300)
 plt.show()
 
 
@@ -588,7 +578,6 @@ plt.xlabel('Petal length [standardized]')
 plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_16.png', dpi=300)
 plt.show()
 
 
@@ -611,7 +600,6 @@ ent = [entropy(p) if p != 0 else None
 plt.ylabel('Entropy')
 plt.xlabel('Class-membership probability p(i=1)')
 plt.plot(x, ent)
-#plt.savefig('figures/03_26.png', dpi=300)
 plt.show()
 
 
@@ -660,7 +648,6 @@ ax.axhline(y=1.0, linewidth=1, color='k', linestyle='--')
 plt.ylim([0, 1.1])
 plt.xlabel('p(i=1)')
 plt.ylabel('Impurity index')
-#plt.savefig('figures/03_19.png', dpi=300, bbox_inches='tight')
 plt.show()
 
 
@@ -685,7 +672,6 @@ plt.xlabel('Petal length [cm]')
 plt.ylabel('Petal width [cm]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_20.png', dpi=300)
 plt.show()
 
 
@@ -698,7 +684,6 @@ tree.plot_tree(tree_model,
                feature_names=feature_names,
                filled=True)
 
-#plt.savefig('figures/03_21_1.pdf')
 plt.show()
 
 
@@ -721,7 +706,6 @@ plt.xlabel('Petal length [cm]')
 plt.ylabel('Petal width [cm]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_2.png', dpi=300)
 plt.show()
 
 
@@ -747,7 +731,6 @@ plt.xlabel('Petal length [standardized]')
 plt.ylabel('Petal width [standardized]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('figures/03_24_figures.png', dpi=300)
 plt.show()
 
 

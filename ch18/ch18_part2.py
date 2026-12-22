@@ -204,7 +204,6 @@ real = np.concatenate(real)
 plt.scatter(real[:500],predictions[:500])
 plt.ylabel('Predicted isotropic polarizability')
 plt.xlabel('Isotropic polarizability')
-#plt.savefig('figures/18_12.png', dpi=300)
 
 
 # ## Other GNN layers and recent developments
