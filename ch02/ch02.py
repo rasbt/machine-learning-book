@@ -215,7 +215,6 @@ plt.xlabel('Sepal length [cm]')
 plt.ylabel('Petal length [cm]')
 plt.legend(loc='upper left')
 
-# plt.savefig('images/02_06.png', dpi=300)
 plt.show()
 
 
@@ -232,7 +231,6 @@ plt.plot(range(1, len(ppn.errors_) + 1), ppn.errors_, marker='o')
 plt.xlabel('Epochs')
 plt.ylabel('Number of updates')
 
-# plt.savefig('images/02_07.png', dpi=300)
 plt.show()
 
 
@@ -280,7 +278,6 @@ plt.ylabel('Petal length [cm]')
 plt.legend(loc='upper left')
 
 
-#plt.savefig('images/02_08.png', dpi=300)
 plt.show()
 
 
@@ -404,7 +401,6 @@ ax[1].set_xlabel('Epochs')
 ax[1].set_ylabel('Mean squared error')
 ax[1].set_title('Adaline - Learning rate 0.0001')
 
-# plt.savefig('images/02_11.png', dpi=300)
 plt.show()
 
 
@@ -439,7 +435,6 @@ plt.xlabel('Sepal length [standardized]')
 plt.ylabel('Petal length [standardized]')
 plt.legend(loc='upper left')
 plt.tight_layout()
-#plt.savefig('images/02_14_1.png', dpi=300)
 plt.show()
 
 plt.plot(range(1, len(ada_gd.losses_) + 1), ada_gd.losses_, marker='o')
@@ -447,7 +442,6 @@ plt.xlabel('Epochs')
 plt.ylabel('Mean squared error')
 
 plt.tight_layout()
-#plt.savefig('images/02_14_2.png', dpi=300)
 plt.show()
 
 
@@ -576,14 +570,12 @@ plt.ylabel('Petal length [standardized]')
 plt.legend(loc='upper left')
 
 plt.tight_layout()
-plt.savefig('figures/02_15_1.png', dpi=300)
 plt.show()
 
 plt.plot(range(1, len(ada_sgd.losses_) + 1), ada_sgd.losses_, marker='o')
 plt.xlabel('Epochs')
 plt.ylabel('Average loss')
 
-plt.savefig('figures/02_15_2.png', dpi=300)
 plt.show()
 
 

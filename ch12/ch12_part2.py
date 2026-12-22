@@ -84,7 +84,6 @@ plt.plot(X_train, y_train, 'o', markersize=10)
 plt.xlabel('x')
 plt.ylabel('y')
 
-#plt.savefig('figures/12_07.pdf')
 plt.show()
 
 
@@ -157,8 +156,6 @@ ax.set_xlabel('x', size=15)
 ax.set_ylabel('y', size=15)
 ax.tick_params(axis='both', which='major', labelsize=15)
  
-#plt.savefig('figures/12_08.pdf')
-
 plt.show()
 
 
@@ -215,8 +212,6 @@ ax.set_xlabel('x', size=15)
 ax.set_ylabel('y', size=15)
 ax.tick_params(axis='both', which='major', labelsize=15)
  
-#plt.savefig('ch12-linreg-2.pdf')
-
 plt.show()
 
 
@@ -314,8 +309,6 @@ ax.set_xlabel('Epoch', size=15)
 ax.tick_params(axis='both', which='major', labelsize=15)
 plt.tight_layout()
 
-#plt.savefig('figures/12_09.pdf')
- 
 plt.show()
 
 
@@ -468,7 +461,6 @@ plt.plot(z, log_act,
 plt.legend(loc='lower right')
 plt.tight_layout()
 
-#plt.savefig('figures/12_10.pdf')
 plt.show()
 
 
@@ -502,8 +494,6 @@ torch.relu(torch.from_numpy(z))
 
 
 
-
-IPythonImage(filename='figures/12_11.png', width=500)
 
 
 # ## Summary

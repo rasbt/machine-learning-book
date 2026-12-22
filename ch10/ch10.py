@@ -115,7 +115,6 @@ plt.ylabel('Feature 2')
 
 plt.grid()
 plt.tight_layout()
-#plt.savefig('figures/10_01.png', dpi=300)
 plt.show()
 
 
@@ -162,7 +161,6 @@ plt.ylabel('Feature 2')
 plt.legend(scatterpoints=1)
 plt.grid()
 plt.tight_layout()
-#plt.savefig('figures/10_02.png', dpi=300)
 plt.show()
 
 
@@ -197,7 +195,6 @@ plt.plot(range(1, 11), distortions, marker='o')
 plt.xlabel('Number of clusters')
 plt.ylabel('Distortion')
 plt.tight_layout()
-#plt.savefig('figures/10_03.png', dpi=300)
 plt.show()
 
 
@@ -240,7 +237,6 @@ plt.ylabel('Cluster')
 plt.xlabel('Silhouette coefficient')
 
 plt.tight_layout()
-#plt.savefig('figures/10_04.png', dpi=300)
 plt.show()
 
 
@@ -280,7 +276,6 @@ plt.ylabel('Feature 2')
 plt.legend()
 plt.grid()
 plt.tight_layout()
-#plt.savefig('figures/10_05.png', dpi=300)
 plt.show()
 
 
@@ -310,7 +305,6 @@ plt.ylabel('Cluster')
 plt.xlabel('Silhouette coefficient')
 
 plt.tight_layout()
-#plt.savefig('figures/10_06.png', dpi=300)
 plt.show()
 
 
@@ -404,8 +398,6 @@ row_dendr = dendrogram(row_clusters,
                        )
 plt.tight_layout()
 plt.ylabel('Euclidean distance')
-#plt.savefig('figures/10_11.png', dpi=300, 
-#            bbox_inches='tight')
 plt.show()
 
 
@@ -439,7 +431,6 @@ fig.colorbar(cax)
 axm.set_xticklabels([''] + list(df_rowclust.columns))
 axm.set_yticklabels([''] + list(df_rowclust.index))
 
-#plt.savefig('figures/10_12.png', dpi=300)
 plt.show()
 
 
@@ -500,7 +491,6 @@ plt.xlabel('Feature 1')
 plt.ylabel('Feature 2')
 
 plt.tight_layout()
-#plt.savefig('figures/10_14.png', dpi=300)
 plt.show()
 
 
@@ -540,7 +530,6 @@ ax2.set_ylabel('Feature 2')
 
 plt.legend()
 plt.tight_layout()
-#plt.savefig('figures/10_15.png', dpi=300)
 plt.show()
 
 
@@ -566,7 +555,6 @@ plt.ylabel('Feature 2')
 
 plt.legend()
 plt.tight_layout()
-#plt.savefig('figures/10_16.png', dpi=300)
 plt.show()
 
 

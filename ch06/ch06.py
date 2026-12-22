@@ -268,7 +268,6 @@ plt.ylabel('Accuracy')
 plt.legend(loc='lower right')
 plt.ylim([0.8, 1.03])
 plt.tight_layout()
-# plt.savefig('figures/06_05.png', dpi=300)
 plt.show()
 
 
@@ -318,7 +317,6 @@ plt.xlabel('Parameter C')
 plt.ylabel('Accuracy')
 plt.ylim([0.8, 1.0])
 plt.tight_layout()
-# plt.savefig('figures/06_06.png', dpi=300)
 plt.show()
 
 
@@ -514,7 +512,6 @@ plt.xlabel('Predicted label')
 plt.ylabel('True label')
 
 plt.tight_layout()
-#plt.savefig('figures/06_09.png', dpi=300)
 plt.show()
 
 
@@ -658,7 +655,6 @@ plt.ylabel('True positive rate')
 plt.legend(loc='lower right')
 
 plt.tight_layout()
-# plt.savefig('figures/06_10.png', dpi=300)
 plt.show()
 
 

@@ -245,7 +245,6 @@ plt.plot(x[y==1, 0],
 plt.xlabel(r'$x_1$', size=15)
 plt.ylabel(r'$x_2$', size=15)
 
-#plt.savefig('figures/13_02.png', dpi=300)
 plt.show()
 
 
@@ -323,8 +322,6 @@ plt.plot(history[3], lw=4)
 plt.legend(['Train acc.', 'Validation acc.'], fontsize=15)
 ax.set_xlabel('Epochs', size=15)
 
-#plt.savefig('figures/13_03.png', dpi=300)
-
 
 
 
@@ -362,8 +359,6 @@ plt.plot(history[2], lw=4)
 plt.plot(history[3], lw=4)
 plt.legend(['Train acc.', 'Validation acc.'], fontsize=15)
 ax.set_xlabel('Epochs', size=15)
-
-plt.savefig('figures/13_04.png', dpi=300)
 
 
 # ## Making model building more flexible with nn.Module

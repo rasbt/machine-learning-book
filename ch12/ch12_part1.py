@@ -68,14 +68,10 @@ check_packages(d)
 
 
 
-IPythonImage(filename='figures/12_01.png', width=500)
-
 
 # ### What is PyTorch?
 
 
-
-IPythonImage(filename='figures/12_02.png', width=500)
 
 
 # ### How we will learn PyTorch
@@ -366,7 +362,6 @@ for i, file in enumerate(file_list):
     ax.imshow(img)
     ax.set_title(os.path.basename(file), size=15)
     
-#plt.savefig('figures/12_03.pdf')
 plt.tight_layout()
 plt.show()
 
@@ -435,7 +430,6 @@ for i, example in enumerate(image_dataset):
     ax.set_title(f'{example[1]}', size=15)
     
 plt.tight_layout()
-plt.savefig('figures/12_04.pdf')
 plt.show()
 
 
@@ -460,8 +454,6 @@ plt.show()
 
 
 
-IPythonImage(filename='figures/gdrive-download-location-1.png', width=500)
-
 
 # - You can also try this direct  link: https://drive.google.com/file/d/0B7EVK8r0v71pZjFTYXZWM3FlRnM/view?usp=sharing&resourcekey=0-dYn9z10tMJOBAkviAcfdyQ
 # - After downloading, please put this file into the `./celeba` subolder and unzip it.
@@ -469,8 +461,6 @@ IPythonImage(filename='figures/gdrive-download-location-1.png', width=500)
 # 2. Next,  you need to download the annotation files and put them into the same `./celeba` subfolder. The annotation files can be found under `Anno`:
 
 
-
-IPythonImage(filename='figures/gdrive-download-location-2.png', width=300)
 
 
 # - direct links are provided below:
@@ -482,8 +472,6 @@ IPythonImage(filename='figures/gdrive-download-location-2.png', width=300)
 
 
 
-IPythonImage(filename='figures/gdrive-download-location-3.png', width=300)
-
 
 # 3. Lastly, you need to download the file `list_eval_partition.txt` and place it under `./celeba`:
 
@@ -492,8 +480,6 @@ IPythonImage(filename='figures/gdrive-download-location-3.png', width=300)
 # After completing steps 1-3 above, please ensure you have the following files in your `./celeba` subfolder, and the files are non-empty (that is, they have similar file sizes as shown below):
 
 
-
-IPythonImage(filename='figures/celeba-files.png', width=400)
 
 
 # ---
@@ -521,7 +507,6 @@ for i, (image, attributes) in islice(enumerate(celeba_dataset), 18):
     ax.imshow(image)
     ax.set_title(f'{attributes[31]}', size=15)
     
-#plt.savefig('figures/12_05.pdf')
 plt.show()
 
 
@@ -541,7 +526,6 @@ for i, (image, label) in islice(enumerate(mnist_dataset), 10):
     ax.imshow(image, cmap='gray_r')
     ax.set_title(f'{label}', size=15)
 
-#plt.savefig('figures/12_06.pdf')
 plt.show()
 
 
