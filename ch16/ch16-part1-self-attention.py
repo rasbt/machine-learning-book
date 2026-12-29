@@ -324,7 +324,7 @@ multihead_keys.shape
 
 
 
-multihead_keys[2, 1] # index: [2nd attention head, 2nd key]
+multihead_keys[2, 1]  # index: [3rd attention head, 2nd key]
 
 
 

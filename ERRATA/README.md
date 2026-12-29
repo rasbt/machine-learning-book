@@ -328,6 +328,10 @@ The line `from torch.utils.data import Dataset` appears twice.
 
 Not an error, but where we are summing over the columns via `attention_weights.sum(dim=1)`, we could mention that this matrix is symmetric and that we could also sum over the rows and get the same results.
 
+**Page 556**
+
+After permuting the axes, `multihead_keys` is indexed by head, token, and feature. Since indexing starts at zero, `multihead_keys[2, 1]` selects the second token's key vector in the third attention head. This is the same vector as `multihead_key_2[2]`.
+
 ---
 
 &nbsp;
