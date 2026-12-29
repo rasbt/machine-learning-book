@@ -231,7 +231,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 
 
-X_train_norm = (X_train - np.mean(X_train)) / np.std(X_train)
+X_train_norm = (X_train - np.mean(X_train, axis=0)) / np.std(X_train, axis=0)
 X_train_norm = torch.from_numpy(X_train_norm).float()
 y_train = torch.from_numpy(y_train) 
 
@@ -316,7 +316,7 @@ plt.show()
 
 
 
-X_test_norm = (X_test - np.mean(X_train)) / np.std(X_train)
+X_test_norm = (X_test - np.mean(X_train, axis=0)) / np.std(X_train, axis=0)
 X_test_norm = torch.from_numpy(X_test_norm).float()
 y_test = torch.from_numpy(y_test) 
 pred_test = model(X_test_norm)
