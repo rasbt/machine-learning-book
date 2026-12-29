@@ -91,10 +91,11 @@ token_counts = Counter()
 
 def tokenizer(text):
     text = re.sub('<[^>]*>', '', text)
-    emoticons = re.findall('(?::|;|=)(?:-)?(?:\)|\(|D|P)', text.lower())
-    text = re.sub('[\W]+', ' ', text.lower()) +        ' '.join(emoticons).replace('-', '')
-    tokenized = text.split()
-    return tokenized
+    emoticon_pattern = r'[:;=]-?[()DP]'
+    emoticons = re.findall(emoticon_pattern, text)
+    text = re.sub(emoticon_pattern, ' ', text)
+    tokenized = re.sub(r'\W+', ' ', text.lower()).split()
+    return tokenized + [face.replace('-', '') for face in emoticons]
 
 
 for label, line in train_dataset:
